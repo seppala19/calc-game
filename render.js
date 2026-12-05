@@ -1,0 +1,91 @@
+// Drawing helpers shared by the game (index.html) and the review page (review.html).
+(function () {
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+
+  function math(element) {
+    // If KaTeX could not load (offline), the raw text stays visible.
+    if (!window.renderMathInElement) return;
+    window.renderMathInElement(element, {
+      delimiters: [
+        { left: '\\(', right: '\\)', display: false },
+        { left: '\\[', right: '\\]', display: true },
+      ],
+      throwOnError: false,
+    });
+  }
+
+  function svg(tag, attributes, parent) {
+    const node = document.createElementNS(SVG_NS, tag);
+    for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value);
+    if (parent) parent.appendChild(node);
+    return node;
+  }
+
+  function graph(spec) {
+    const [x0, x1] = spec.x;
+    const [y0, y1] = spec.y;
+    const unit = 40;
+    const pad = 24;
+    const width = (x1 - x0) * unit + 2 * pad;
+    const height = (y1 - y0) * unit + 2 * pad;
+    const px = (x) => pad + (x - x0) * unit;
+    const py = (y) => height - pad - (y - y0) * unit;
+    const path = (points) => points.map(([x, y], i) => `${i ? 'L' : 'M'}${px(x)} ${py(y)}`).join(' ');
+
+    const root = svg('svg', { class: 'graph', viewBox: `0 0 ${width} ${height}`, role: 'img', 'aria-label': spec.label });
+
+    for (let x = x0; x <= x1; x++) {
+      svg('line', { class: 'grid', x1: px(x), y1: py(y0), x2: px(x), y2: py(y1) }, root);
+      if (x !== 0) svg('text', { x: px(x), y: py(0) + 16, 'text-anchor': 'middle' }, root).textContent = x;
+    }
+    for (let y = y0; y <= y1; y++) {
+      svg('line', { class: 'grid', x1: px(x0), y1: py(y), x2: px(x1), y2: py(y) }, root);
+      if (y !== 0) svg('text', { x: px(0) - 7, y: py(y) + 4, 'text-anchor': 'end' }, root).textContent = y;
+    }
+    svg('line', { class: 'axis', x1: px(x0), y1: py(0), x2: px(x1), y2: py(0) }, root);
+    svg('line', { class: 'axis', x1: px(0), y1: py(y0), x2: px(0), y2: py(y1) }, root);
+    svg('text', { x: px(0) - 7, y: py(0) + 16, 'text-anchor': 'end' }, root).textContent = 'O';
+    svg('text', { x: px(x1) + 8, y: py(0) + 4 }, root).textContent = 'x';
+    svg('text', { x: px(0), y: py(y1) - 8, 'text-anchor': 'middle' }, root).textContent = 'y';
+
+    const sample = ({ fn, from, to }) => {
+      const steps = 120;
+      return Array.from({ length: steps + 1 }, (_, i) => {
+        const x = from + ((to - from) * i) / steps;
+        return [x, fn(x)];
+      });
+    };
+
+    // One path per piece, so a jump is never joined by a line.
+    if (spec.curve) svg('path', { class: 'curve', d: path(sample(spec.curve)) }, root);
+    if (spec.segments) svg('path', { class: 'curve', d: path(spec.segments) }, root);
+    for (const piece of spec.pieces || []) svg('path', { class: 'curve', d: path(piece) }, root);
+    if (spec.tangent) svg('path', { class: 'tangent', d: path(spec.tangent) }, root);
+    for (const [x, y] of spec.open || []) svg('circle', { class: 'dot open', cx: px(x), cy: py(y), r: 4 }, root);
+    for (const [x, y] of spec.dots || []) svg('circle', { class: 'dot', cx: px(x), cy: py(y), r: 4 }, root);
+
+    return root;
+  }
+
+  function table(spec) {
+    const wrap = document.createElement('div');
+    wrap.className = 'table-wrap';
+    const element = wrap.appendChild(document.createElement('table'));
+    element.className = 'data';
+    const body = element.appendChild(document.createElement('tbody'));
+    for (const [heading, ...values] of spec.rows) {
+      const row = body.insertRow();
+      const head = row.appendChild(document.createElement('th'));
+      head.scope = 'row';
+      head.textContent = heading;
+      for (const value of values) row.insertCell().textContent = value;
+    }
+    return wrap;
+  }
+
+  function figure(spec) {
+    return spec.type === 'graph' ? graph(spec) : table(spec);
+  }
+
+  window.CalcRender = { math, figure };
+})();

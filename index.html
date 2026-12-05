@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Calc Streak: AP Calculus Units 1 to 3</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css"
+        integrity="sha384-WwGtaC6ywCHxA5cstpj/3+xIZvTez8dq2IcBQaXRkenHZ7FVVq1ZROtURwfbtTlG" crossorigin="anonymous">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.js"
+          integrity="sha384-a1WQdjRj162i159OYq041X6I4K8NenkrI09LlPmiHg0YOb7CR+wJOraXwK9abpnE" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/contrib/auto-render.min.js"
+          integrity="sha384-bjyGPfbij8/NDKJhSGZNP/khQVgtHUE5exjm4Ydllo42FwIgYsdLO2lXGmRBf5Mz" crossorigin="anonymous"></script>
+  <script defer src="questions.js"></script>
+  <script defer src="render.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <main>
+    <section id="start-screen">
+      <h1>Calc Streak</h1>
+      <p class="lead">AP Calculus AB/BC, Units 1 to 3. Questions get harder as your streak grows. One miss ends it.</p>
+
+      <fieldset class="units">
+        <legend>Unit</legend>
+        <label><input type="radio" name="unit" value="u1"><span>Unit 1</span></label>
+        <label><input type="radio" name="unit" value="u2"><span>Unit 2</span></label>
+        <label><input type="radio" name="unit" value="u3"><span>Unit 3</span></label>
+        <label><input type="radio" name="unit" value="all" checked><span>All</span></label>
+      </fieldset>
+
+      <div id="subtopics"></div>
+
+      <p id="run-type" class="run-type" aria-live="polite"></p>
+      <button type="button" id="start-button" class="primary">Start</button>
+
+      <h2>Best streaks</h2>
+      <dl id="bests" class="bests"></dl>
+      <p class="hint">A best is recorded only when every subtopic of each unit in play is ticked. For two units, choose All and press "Clear all" in the third unit's list.</p>
+    </section>
+
+    <section id="game-screen" hidden>
+      <header class="scorebar">
+        <span>Streak <strong id="streak">0</strong></span>
+        <span>Level <strong id="level">1</strong>/5</span>
+        <span id="best-label"></span>
+        <button type="button" id="quit-button" class="link">Quit</button>
+      </header>
+
+      <p id="topic" class="topic"></p>
+      <div id="figure"></div>
+      <div id="stem" class="stem" tabindex="-1"></div>
+      <div id="choices" class="choices"></div>
+
+      <div id="feedback" class="feedback" aria-live="polite" hidden>
+        <h2 id="feedback-title"></h2>
+        <p id="feedback-text"></p>
+        <div class="actions">
+          <button type="button" id="next-button" class="primary">Next question</button>
+          <button type="button" id="again-button" class="primary">Play again</button>
+          <button type="button" id="menu-button">Change topics</button>
+        </div>
+      </div>
+    </section>
+  </main>
+  <noscript><p>This game needs JavaScript.</p></noscript>
+</body>
+</html>
