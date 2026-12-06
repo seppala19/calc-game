@@ -103,6 +103,13 @@ button.link { border: 0; background: none; color: var(--accent); padding: 0.5rem
 button:disabled { cursor: default; }
 button.primary:disabled { opacity: 0.45; }
 
+.notice { border: 2px solid var(--bad); border-radius: 0.75rem; background: var(--bad-bg); padding: 0.25rem 1rem 1rem; margin: 0 0 1rem; }
+
+/* Phones and tablets have no keyboard, so the shortcut hint is hidden there. */
+@media (hover: none) and (pointer: coarse) { .keys { display: none; } }
+
+.site-footer { margin-top: 2rem; color: var(--muted); font-size: 0.875rem; text-align: center; }
+
 #start-button { width: 100%; }
 .run-type { font-weight: 600; }
 

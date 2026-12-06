@@ -8,14 +8,41 @@
     all: 'All units',
   };
   const UNITS = [1, 2, 3];
+  const UNIT_CHOICES = ['u1', 'u2', 'u3', 'all'];
+  const SELECTION_KEY = 'calc-streak.selection';
   const LETTERS = ['A', 'B', 'C', 'D'];
 
   const $ = (id) => document.getElementById(id);
   const { math, figure } = window.CalcRender;
 
+  // Without KaTeX the questions would show as raw LaTeX, so the game refuses to start.
+  const mathReady = Boolean(window.katex && window.renderMathInElement);
+
   let unitChoice = 'all';
   const unticked = new Set();
   let run = null;
+
+  // ---------- Remembered selection ----------
+
+  function loadSelection() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(SELECTION_KEY));
+      if (!saved || !UNIT_CHOICES.includes(saved.unit) || !Array.isArray(saved.unticked)) return;
+      const known = new Set(window.SUBTOPICS.map((s) => s.id));
+      unitChoice = saved.unit;
+      for (const id of saved.unticked) if (known.has(id)) unticked.add(id);
+    } catch {
+      // Nothing saved yet, or storage is blocked. The defaults stay.
+    }
+  }
+
+  function saveSelection() {
+    try {
+      localStorage.setItem(SELECTION_KEY, JSON.stringify({ unit: unitChoice, unticked: [...unticked] }));
+    } catch {
+      // Storage is blocked. The game still works.
+    }
+  }
 
   // ---------- Selection ----------
 
@@ -62,6 +89,7 @@
   // ---------- Start screen ----------
 
   function renderStartScreen() {
+    saveSelection();
     const container = $('subtopics');
     container.textContent = '';
 
@@ -108,8 +136,12 @@
 
   function updateRunType() {
     const subtopics = selectedSubtopics();
-    $('start-button').disabled = subtopics.length === 0;
+    $('start-button').disabled = !mathReady || subtopics.length === 0;
 
+    if (!mathReady) {
+      $('run-type').textContent = '';
+      return;
+    }
     if (subtopics.length === 0) {
       $('run-type').textContent = 'Tick at least one available subtopic.';
       return;
@@ -257,6 +289,9 @@
     $('menu-button').hidden = !finished;
     $('feedback').hidden = false;
     math($('feedback-text'));
+    // The answers are disabled now, so keyboard focus moves to the main button.
+    // Enter then continues, and Tab starts from a sensible place.
+    (finished ? $('again-button') : $('next-button')).focus({ preventScroll: true });
     $('feedback').scrollIntoView({ block: 'nearest' });
   }
 
@@ -282,8 +317,24 @@
   $('next-button').addEventListener('click', nextQuestion);
   $('menu-button').addEventListener('click', showMenu);
   $('quit-button').addEventListener('click', showMenu);
+  $('reload-button').addEventListener('click', () => location.reload());
 
-  // Browsers may restore a radio choice on reload; follow what is actually shown.
-  unitChoice = document.querySelector('input[name="unit"]:checked').value;
+  // Keys 1 to 4 pick an answer, Enter moves on. Enter is left alone when a button
+  // has focus, because the browser already presses that button.
+  document.addEventListener('keydown', (event) => {
+    if (!run || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
+    const answered = !$('feedback').hidden;
+
+    if (/^[1-4]$/.test(event.key)) {
+      const choice = $('choices').children[Number(event.key) - 1];
+      if (!answered && choice) choice.click();
+    } else if (event.key === 'Enter' && answered && !event.target.closest('button, a')) {
+      ($('next-button').hidden ? $('again-button') : $('next-button')).click();
+    }
+  });
+
+  $('math-error').hidden = mathReady;
+  loadSelection();
+  document.querySelector(`input[name="unit"][value="${unitChoice}"]`).checked = true;
   renderStartScreen();
 })();

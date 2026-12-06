@@ -1922,7 +1922,7 @@ window.QUESTIONS = [
     wrong: [
       tex`\((2,1)\) and \((-2,-1)\)`,
       tex`\((\sqrt3,0)\) and \((-\sqrt3,0)\)`,
-      tex`\((1,-2)\) and \((-1,2)\)`,
+      tex`\((1,-1)\) and \((-1,1)\)`,
     ],
     explanation: tex`\(y'=\dfrac{y-2x}{2y-x}\), which is \(0\) when \(y=2x\). Substituting gives \(3x^2=3\), so \(x=\pm1\). The points \((\pm2,\pm1)\) have vertical tangents.`,
   },
