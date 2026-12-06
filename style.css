@@ -74,11 +74,21 @@ h2 { font-size: 1.15rem; font-weight: 700; margin: 1.5rem 0 0.5rem; }
 .hint { font-size: 0.875rem; }
 
 .title {
-  margin: 2.5rem 0 0.75rem;
-  font-size: clamp(2.9rem, 14vw, 4rem);
+  margin: 1rem 0 0.75rem;
+  font-size: clamp(2.3rem, 11vw, 3.6rem);
   font-weight: 800;
-  line-height: 1;
-  letter-spacing: -0.04em;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+
+.logo {
+  display: block;
+  width: 6.5rem;
+  height: 6.5rem;
+  margin-top: 2.25rem;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 10px 30px -8px var(--glow), 0 0 0 3px var(--accent);
 }
 
 .hero-label {

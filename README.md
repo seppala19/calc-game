@@ -1,4 +1,4 @@
-# Calc Streak
+# Özkan'ın sevdası
 
 A streak game for AP Calculus AB/BC, covering Units 1 to 3. Answer multiple-choice questions in a row. Each correct answer makes the next question harder, and one wrong answer ends the streak.
 
@@ -20,6 +20,13 @@ It is a static website (HTML, CSS and JavaScript, no frameworks), and it works o
 - On a keyboard, press **1** to **4** to answer and **Enter** for the next question.
 - A **Scratchpad** button (or the **S** key) opens a drawing area beside a copy of the question, for working a problem out. It works with a mouse, a finger or a stylus (a stylus eraser works too, and a hand resting on the screen is ignored while a stylus is in use). It has Pen, Eraser, Undo and Clear, keeps your drawing for the current question, and starts blank on the next one. The browser Back button closes it first.
 - Short animations mark right and wrong answers and a rising streak. They are switched off when your device asks for reduced motion.
+
+## Add it to your home screen
+
+- **iPhone or iPad (Safari):** tap Share, then Add to Home Screen.
+- **Android (Chrome):** open the menu, then Add to Home screen (or Install app).
+
+It then opens full screen with its own icon. It still needs an internet connection to load the math.
 
 ## What it covers
 
@@ -45,7 +52,8 @@ There are 400 questions: 20 per subtopic, 4 for each level. They are original pr
 | `scratchpad.js` | The drawing scratchpad (mouse, touch and stylus) |
 | `style.css` | Layout and colours (light and dark) |
 | `review.html`, `review.js` | A page that lists every question with its answer and explanation |
-| `favicon.svg` | Tab icon |
+| `favicon.png` | Tab icon |
+| `manifest.webmanifest`, `icon-192.png`, `icon-512.png`, `apple-touch-icon.png` | The logo, and what lets the game be added to a phone's home screen as an app-style shortcut |
 
 The math is shown with [KaTeX](https://katex.org), and the text uses the Plus Jakarta Sans font. Both are loaded from a CDN, so the game needs an internet connection. If it cannot load, the game says so and does not start.
 
