@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Calc Streak: AP Calculus Units 1 to 3</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css"
         integrity="sha384-WwGtaC6ywCHxA5cstpj/3+xIZvTez8dq2IcBQaXRkenHZ7FVVq1ZROtURwfbtTlG" crossorigin="anonymous">
   <link rel="stylesheet" href="style.css">
@@ -27,11 +28,8 @@
       </div>
 
       <fieldset class="units">
-        <legend>Unit</legend>
-        <label><input type="radio" name="unit" value="u1" autocomplete="off"><span>Unit 1</span></label>
-        <label><input type="radio" name="unit" value="u2" autocomplete="off"><span>Unit 2</span></label>
-        <label><input type="radio" name="unit" value="u3" autocomplete="off"><span>Unit 3</span></label>
-        <label><input type="radio" name="unit" value="all" autocomplete="off" checked><span>All</span></label>
+        <legend>Units</legend>
+        <div id="unit-buttons" class="unit-buttons"></div>
       </fieldset>
 
       <div id="subtopics"></div>
@@ -41,7 +39,7 @@
 
       <h2>Best streaks</h2>
       <dl id="bests" class="bests"></dl>
-      <p class="hint">A best is recorded only when every subtopic of each unit in play is ticked. For two units, choose All and press "Clear all" in the third unit's list.</p>
+      <p class="hint">A best is recorded only when a unit button is highlighted, which means every subtopic of those units is ticked. Ticking only some subtopics makes a practice run.</p>
     </section>
 
     <section id="game-screen" hidden>
@@ -69,7 +67,7 @@
       </div>
     </section>
 
-    <footer class="site-footer">Calc Streak v1.0.1</footer>
+    <footer class="site-footer">Calc Streak v1.0.2</footer>
   </main>
   <noscript><p>This game needs JavaScript.</p></noscript>
 </body>

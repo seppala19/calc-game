@@ -8,7 +8,6 @@
     all: 'All units',
   };
   const UNITS = [1, 2, 3];
-  const UNIT_CHOICES = ['u1', 'u2', 'u3', 'all'];
   const SELECTION_KEY = 'calc-streak.selection';
   const LETTERS = ['A', 'B', 'C', 'D'];
 
@@ -27,7 +26,7 @@
   function loadSelection() {
     try {
       const saved = JSON.parse(localStorage.getItem(SELECTION_KEY));
-      if (!saved || !UNIT_CHOICES.includes(saved.unit) || !Array.isArray(saved.unticked)) return;
+      if (!saved || !(saved.unit in BUCKETS) || !Array.isArray(saved.unticked)) return;
       const known = new Set(window.SUBTOPICS.map((s) => s.id));
       unitChoice = saved.unit;
       for (const id of saved.unticked) if (known.has(id)) unticked.add(id);
@@ -47,7 +46,8 @@
   // ---------- Selection ----------
 
   const hasQuestions = (subtopic) => window.QUESTIONS.some((q) => q.subtopic === subtopic.id);
-  const shownUnits = () => (unitChoice === 'all' ? UNITS : [Number(unitChoice.slice(1))]);
+  // 'u1' shows Unit 1, 'u12' shows Units 1 and 2, 'all' shows every unit.
+  const shownUnits = () => (unitChoice === 'all' ? UNITS : [...unitChoice.slice(1)].map(Number));
 
   function selectedSubtopics() {
     return window.SUBTOPICS.filter(
@@ -130,8 +130,19 @@
       }
     }
 
+    updateUnitButtons();
     updateRunType();
     renderBests();
+  }
+
+  // A unit button shows as pressed only while the ticked subtopics are exactly
+  // every subtopic of those units. A custom selection leaves them all unpressed.
+  function updateUnitButtons() {
+    const subtopics = selectedSubtopics();
+    const { bucket, full } = subtopics.length ? classify(subtopics) : { bucket: null, full: false };
+    for (const button of $('unit-buttons').children) {
+      button.setAttribute('aria-pressed', String(full && button.dataset.unit === bucket));
+    }
   }
 
   function updateRunType() {
@@ -195,7 +206,7 @@
     if (!subtopics.length) return;
     const ids = new Set(subtopics.map((s) => s.id));
     const pool = window.QUESTIONS.filter((q) => ids.has(q.subtopic));
-    run = { ...classify(subtopics), pool, total: pool.length, streak: 0, question: null };
+    run = { ...classify(subtopics), pool, total: pool.length, streak: 0, level: 1, question: null };
 
     $('start-screen').hidden = true;
     $('game-screen').hidden = false;
@@ -204,7 +215,7 @@
 
   function updateScorebar() {
     $('streak').textContent = run.streak;
-    $('level').textContent = run.question.level;
+    $('level').textContent = run.level;
     $('best-label').textContent = run.full
       ? `${BUCKETS[run.bucket]} best ${readBest(run.bucket)}`
       : 'Practice run';
@@ -213,6 +224,9 @@
   function nextQuestion() {
     run.question = takeQuestion(run.pool, Math.min(run.streak + 1, MAX_LEVEL));
     const question = run.question;
+    // When a level runs out, a nearby easier question is used. The level shown
+    // is the highest reached, so it never goes down.
+    run.level = Math.max(run.level, question.level);
 
     $('feedback').hidden = true;
     $('topic').textContent = window.SUBTOPICS.find((s) => s.id === question.subtopic).name;
@@ -305,9 +319,13 @@
 
   // ---------- Wiring ----------
 
-  for (const radio of document.querySelectorAll('input[name="unit"]')) {
-    radio.addEventListener('change', () => {
-      unitChoice = radio.value;
+  for (const [bucket, name] of Object.entries(BUCKETS)) {
+    const button = $('unit-buttons').appendChild(document.createElement('button'));
+    button.type = 'button';
+    button.dataset.unit = bucket;
+    button.textContent = name;
+    button.addEventListener('click', () => {
+      unitChoice = bucket;
       unticked.clear();
       renderStartScreen();
     });
@@ -335,6 +353,5 @@
 
   $('math-error').hidden = mathReady;
   loadSelection();
-  document.querySelector(`input[name="unit"][value="${unitChoice}"]`).checked = true;
   renderStartScreen();
 })();

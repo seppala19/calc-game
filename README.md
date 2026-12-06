@@ -1,0 +1,73 @@
+# Calc Streak
+
+A streak game for AP Calculus AB/BC, covering Units 1 to 3. Answer multiple-choice questions in a row. Each correct answer makes the next question harder, and one wrong answer ends the streak.
+
+**Play it:** https://seppala19.github.io/calc-game/
+
+It is a static website (HTML, CSS and JavaScript, no frameworks), and it works on phones, tablets and laptops.
+
+## How it plays
+
+- Four choices per question, in the style of the AP exam.
+- The level rises by one for each correct answer, up to level 5. If no unused question is left at the current level, the game uses the nearest level that has one. The level shown never goes down.
+- A wrong answer ends the streak and shows the correct answer with an explanation.
+- You win by answering every question in your selection.
+- Your best streaks are saved in your own browser. There is a separate best for each combination of units: Unit 1, 2, 3, Units 1+2, 1+3, 2+3, and all three.
+- A best is recorded only when every subtopic of the chosen units is ticked. Ticking only some subtopics makes a practice run.
+- Your last selection of units and subtopics is remembered.
+- On a keyboard, press **1** to **4** to answer and **Enter** for the next question.
+
+## What it covers
+
+**Unit 1: Limits and Continuity**
+Limits from graphs and tables, algebraic limits, squeeze theorem and trig limits, continuity, asymptotes and limits at infinity, Intermediate Value Theorem.
+
+**Unit 2: Differentiation, Definition and Fundamental Properties**
+Average and instantaneous rates of change, definition of the derivative, differentiability and continuity, power rule, derivatives of sin, cos, e^x and ln x, product and quotient rules, derivatives of tan, cot, sec and csc, tangent lines.
+
+**Unit 3: Differentiation, Composite, Implicit and Inverse Functions**
+Chain rule, implicit differentiation, derivatives of inverse functions, derivatives of inverse trig functions, choosing and combining rules, higher-order derivatives.
+
+There are 200 questions: 10 per subtopic, 2 for each level. They are original practice problems in the style of the AP exam, not College Board material. The answer key was checked by solving each question independently and confirming that exactly one choice is correct.
+
+## Files
+
+| File | What it does |
+| --- | --- |
+| `index.html` | The game page |
+| `app.js` | Game logic: unit and subtopic choice, levels, streaks, saved bests |
+| `questions.js` | **All subtopics and questions.** This is the file to check or edit |
+| `render.js` | Draws the math, tables and graphs |
+| `style.css` | Layout and colours (light and dark) |
+| `review.html`, `review.js` | A page that lists every question with its answer and explanation |
+| `favicon.svg` | Tab icon |
+
+The math is shown with [KaTeX](https://katex.org), loaded from a CDN, so the game needs an internet connection. If it cannot load, the game says so and does not start.
+
+## Checking or adding questions
+
+Open `review.html` to read every question with the math displayed. The correct choice is listed first. The game shuffles the order.
+
+To add a question, add an entry to `window.QUESTIONS` in `questions.js`:
+
+```js
+{
+  id: 'pow-1c',                // unique
+  subtopic: 'u2-power',        // an id from window.SUBTOPICS
+  level: 1,                    // 1 (easiest) to 5 (hardest)
+  stem: tex`If \(f(x)=x^4\), then \(f'(x)=\)`,
+  correct: tex`\(4x^3\)`,
+  wrong: [tex`\(x^3\)`, tex`\(4x^4\)`, tex`\(3x^4\)`],   // exactly three
+  explanation: tex`Bring down the exponent and subtract \(1\): \(4x^3\).`,
+},
+```
+
+- Put math between `\(` and `\)`, and write any string that contains math as tex`...` so the backslashes are kept.
+- Keep the wrong choices similar in length and style to the correct one.
+- The explanation is shown after a wrong answer, so it must not refer to choice letters, because the order is shuffled.
+- A question can have an optional `figure`: a table (`{ type: 'table', rows: [...] }`) or a graph (`{ type: 'graph', x, y, label, ... }`). Existing questions such as `gt-1a` and `gt-1b` show how to write them.
+- To add a subtopic, add it to `window.SUBTOPICS` with its unit number (1 to 3). Subtopics with no questions show as "coming soon".
+
+## Run it yourself
+
+There is no build step. Open `index.html` in a browser. To publish it, put the files in a GitHub repository and turn on GitHub Pages (Settings, Pages, deploy from the `main` branch, root folder).
