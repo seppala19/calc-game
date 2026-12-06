@@ -18,6 +18,7 @@ It is a static website (HTML, CSS and JavaScript, no frameworks), and it works o
 - When a run ends, a summary shows your streak, the level you reached, your best, and whether you set a new best. The Best streaks screen has a button to erase all bests, with a confirmation.
 - Your last selection of units and subtopics is remembered.
 - On a keyboard, press **1** to **4** to answer and **Enter** for the next question.
+- A **Scratchpad** button (or the **S** key) opens a drawing area beside a copy of the question, for working a problem out. It works with a mouse, a finger or a stylus (a stylus eraser works too, and a hand resting on the screen is ignored while a stylus is in use). It has Pen, Eraser, Undo and Clear, keeps your drawing for the current question, and starts blank on the next one. The browser Back button closes it first.
 - Short animations mark right and wrong answers and a rising streak. They are switched off when your device asks for reduced motion.
 
 ## What it covers
@@ -41,6 +42,7 @@ There are 400 questions: 20 per subtopic, 4 for each level. They are original pr
 | `app.js` | Game logic: unit and subtopic choice, levels, streaks, saved bests |
 | `questions.js` | **All subtopics and questions.** This is the file to check or edit |
 | `render.js` | Draws the math, tables and graphs |
+| `scratchpad.js` | The drawing scratchpad (mouse, touch and stylus) |
 | `style.css` | Layout and colours (light and dark) |
 | `review.html`, `review.js` | A page that lists every question with its answer and explanation |
 | `favicon.svg` | Tab icon |

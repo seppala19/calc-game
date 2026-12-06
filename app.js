@@ -288,6 +288,7 @@
     // is the highest reached, so it never goes down.
     run.level = Math.max(run.level, question.level);
 
+    Scratchpad.reset();
     $('feedback').hidden = true;
     $('topic').textContent = window.SUBTOPICS.find((s) => s.id === question.subtopic).name;
 
@@ -450,18 +451,23 @@
 
   function show(route) {
     // Leaving the game screen in any way, Back included, ends the run.
-    if (route !== 'game') run = null;
+    if (route !== 'game') {
+      run = null;
+      Scratchpad.close();
+      Scratchpad.reset();
+    }
     // A reload or a typed link cannot resume a run.
     if (route === 'game' && !run) {
       history.replaceState({ depth: 0 }, '', '#play');
       route = 'play';
     }
+    const changed = route !== current;
     current = route;
     for (const name of ROUTES) $(name).hidden = name !== route;
     if (route === 'home') updateHome();
     if (route === 'play') renderStartScreen();
     if (route === 'best') renderBests();
-    window.scrollTo(0, 0);
+    if (changed) window.scrollTo(0, 0);
   }
 
   function go(route) {
@@ -481,7 +487,28 @@
     }
   }
 
-  window.addEventListener('popstate', () => show(routeFromHash()));
+  // The scratchpad takes one history entry while it is open, so the Back button
+  // closes the pad first instead of ending the run.
+  function openPad() {
+    if (!run || Scratchpad.isOpen()) return;
+    const copy = (element) => {
+      const node = element.cloneNode(true);
+      node.removeAttribute('id');
+      node.removeAttribute('tabindex');
+      return node;
+    };
+    history.pushState({ depth: (history.state && history.state.depth) || 0, pad: true }, '', '#game');
+    Scratchpad.open([copy($('figure')), copy($('stem'))]);
+  }
+
+  Scratchpad.onClose = () => {
+    if (history.state && history.state.pad) history.back();
+  };
+
+  window.addEventListener('popstate', () => {
+    Scratchpad.close();
+    show(routeFromHash());
+  });
   // Fonts and screen size can change the width of a question after it is drawn.
   window.addEventListener('resize', () => run && fitStem());
   if (document.fonts) document.fonts.ready.then(() => run && fitStem());
@@ -505,6 +532,8 @@
   $('menu-button').addEventListener('click', back);
   $('quit-button').addEventListener('click', back);
   $('quick-button').addEventListener('click', quickPlay);
+  $('pad-open').hidden = !Scratchpad.supported;
+  $('pad-open').addEventListener('click', openPad);
   $('reset-button').addEventListener('click', () => {
     $('reset-button').hidden = true;
     $('reset-confirm').hidden = false;
@@ -531,7 +560,13 @@
   // has focus, because the browser already presses that button.
   document.addEventListener('keydown', (event) => {
     if (!run || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (Scratchpad.isOpen()) return; // the answers are behind the pad
     const answered = !$('feedback').hidden;
+
+    if (event.key === 's' || event.key === 'S') {
+      if (!event.target.closest('button, a, input')) openPad();
+      return;
+    }
 
     if (/^[1-4]$/.test(event.key)) {
       const choice = $('choices').children[Number(event.key) - 1];

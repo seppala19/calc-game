@@ -16,6 +16,7 @@
           integrity="sha384-bjyGPfbij8/NDKJhSGZNP/khQVgtHUE5exjm4Ydllo42FwIgYsdLO2lXGmRBf5Mz" crossorigin="anonymous"></script>
   <script defer src="questions.js"></script>
   <script defer src="render.js"></script>
+  <script defer src="scratchpad.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
@@ -97,7 +98,10 @@
           <strong id="streak" class="hero-number">0</strong>
         </div>
         <div class="meta">
-          <button type="button" id="quit-button" class="link">Quit</button>
+          <div class="meta-top">
+            <button type="button" id="pad-open" class="link">Scratchpad</button>
+            <button type="button" id="quit-button" class="link">Quit</button>
+          </div>
           <div id="level-bar" class="level-bar" role="img" aria-label="Level">
             <i></i><i></i><i></i><i></i><i></i>
           </div>
@@ -112,7 +116,7 @@
         <div id="stem" class="stem" tabindex="-1"></div>
       </div>
       <div id="choices" class="choices"></div>
-      <p class="hint keys">Keyboard: press 1 to 4 to answer (A to D), then Enter for the next question.</p>
+      <p class="hint keys">Keyboard: press 1 to 4 to answer (A to D), then Enter for the next question. Press S for the scratchpad.</p>
 
       <div id="feedback" class="feedback" aria-live="polite" hidden>
         <h2 id="feedback-title"></h2>
@@ -134,8 +138,26 @@
       </div>
     </section>
 
-    <footer class="site-footer">Calc Streak v1.1.0</footer>
+    <footer class="site-footer">Calc Streak v1.1.1</footer>
   </main>
+
+  <dialog id="pad" class="pad" aria-label="Scratchpad">
+    <div class="pad-bar">
+      <div class="pad-tools" role="group" aria-label="Drawing tool">
+        <button type="button" data-tool="pen" aria-pressed="true">Pen</button>
+        <button type="button" data-tool="eraser" aria-pressed="false">Eraser</button>
+      </div>
+      <button type="button" id="pad-undo">Undo</button>
+      <button type="button" id="pad-clear">Clear</button>
+      <button type="button" id="pad-close" class="primary">Done</button>
+    </div>
+    <div class="pad-body">
+      <div id="pad-question" class="pad-question"></div>
+      <div class="pad-canvas-wrap">
+        <canvas id="pad-canvas" role="img" aria-label="Drawing area. Draw with a finger, a stylus or a mouse."></canvas>
+      </div>
+    </div>
+  </dialog>
   <noscript><p>This game needs JavaScript.</p></noscript>
 </body>
 </html>
