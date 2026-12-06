@@ -11,15 +11,11 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Özkan'ın sevdası">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css"
-        integrity="sha384-WwGtaC6ywCHxA5cstpj/3+xIZvTez8dq2IcBQaXRkenHZ7FVVq1ZROtURwfbtTlG" crossorigin="anonymous">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/plus-jakarta-sans@5.3.0/wght.css"
-        integrity="sha384-CriTXMxa9KSWUY4RPeIP7Xe+CI39CEWYo20uac1eZ4erQw31mZTTxvq6xZdWgidR" crossorigin="anonymous">
+  <link rel="stylesheet" href="vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="vendor/fonts/wght.css">
   <link rel="stylesheet" href="style.css">
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.js"
-          integrity="sha384-a1WQdjRj162i159OYq041X6I4K8NenkrI09LlPmiHg0YOb7CR+wJOraXwK9abpnE" crossorigin="anonymous"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/contrib/auto-render.min.js"
-          integrity="sha384-bjyGPfbij8/NDKJhSGZNP/khQVgtHUE5exjm4Ydllo42FwIgYsdLO2lXGmRBf5Mz" crossorigin="anonymous"></script>
+  <script defer src="vendor/katex/katex.min.js"></script>
+  <script defer src="vendor/katex/contrib/auto-render.min.js"></script>
   <script defer src="questions.js"></script>
   <script defer src="render.js"></script>
   <script defer src="scratchpad.js"></script>
@@ -28,7 +24,7 @@
 <body>
   <main>
     <div id="math-error" class="notice" role="alert" hidden>
-      <p><strong>The math display did not load.</strong> The game needs an internet connection to fetch it, so it cannot start yet. Check your connection and try again.</p>
+      <p><strong>The math display did not load.</strong> The game cannot start yet. Reload the page, and if it still fails, check your connection and try again.</p>
       <button type="button" id="reload-button">Reload page</button>
     </div>
 
@@ -145,7 +141,7 @@
       </div>
     </section>
 
-    <footer class="site-footer">Özkan'ın sevdası v1.1.1</footer>
+    <footer class="site-footer">Özkan'ın sevdası v1.1.2</footer>
   </main>
 
   <dialog id="pad" class="pad" aria-label="Scratchpad">

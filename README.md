@@ -26,7 +26,7 @@ It is a static website (HTML, CSS and JavaScript, no frameworks), and it works o
 - **iPhone or iPad (Safari):** tap Share, then Add to Home Screen.
 - **Android (Chrome):** open the menu, then Add to Home screen (or Install app).
 
-It then opens full screen with its own icon. It still needs an internet connection to load the math.
+It then opens full screen with its own icon. After the first visit the game works offline: a service worker (`sw.js`) saves every file on the device. When the device is online, the newest version is loaded and saved again.
 
 ## What it covers
 
@@ -52,10 +52,12 @@ There are 400 questions: 20 per subtopic, 4 for each level. They are original pr
 | `scratchpad.js` | The drawing scratchpad (mouse, touch and stylus) |
 | `style.css` | Layout and colours (light and dark) |
 | `review.html`, `review.js` | A page that lists every question with its answer and explanation |
+| `sw.js` | Saves the game on the device so it works offline. If you add a file to the game, add it to the list at the top of this file |
+| `vendor/` | KaTeX and the font, stored here so nothing is loaded from the internet |
 | `favicon.png` | Tab icon |
 | `manifest.webmanifest`, `icon-192.png`, `icon-512.png`, `apple-touch-icon.png` | The logo, and what lets the game be added to a phone's home screen as an app-style shortcut |
 
-The math is shown with [KaTeX](https://katex.org), and the text uses the Plus Jakarta Sans font. Both are loaded from a CDN, so the game needs an internet connection. If it cannot load, the game says so and does not start.
+The math is shown with [KaTeX](https://katex.org), and the text uses the Plus Jakarta Sans font. Both are bundled in the `vendor` folder (KaTeX 0.19.1 and Plus Jakarta Sans 5.3.0, unchanged apart from keeping only the woff2 font files), so the game needs no internet connection once it has been opened once. If the math cannot load, the game says so and does not start.
 
 ## Checking or adding questions
 

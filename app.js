@@ -580,4 +580,9 @@
   loadSelection();
   history.replaceState({ depth: (history.state && history.state.depth) || 0 }, '');
   show(routeFromHash());
+
+  // Saves the game on the device so it also opens without a connection.
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  }
 })();
