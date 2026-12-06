@@ -86,6 +86,14 @@
     }
   }
 
+  function resetBests() {
+    try {
+      for (const bucket of Object.keys(BUCKETS)) localStorage.removeItem(storageKey(bucket));
+    } catch {
+      // Storage is blocked, so there is nothing saved to erase.
+    }
+  }
+
   // ---------- Start screen ----------
 
   function renderStartScreen() {
@@ -170,8 +178,43 @@
     for (const [bucket, name] of Object.entries(BUCKETS)) {
       const item = list.appendChild(document.createElement('div'));
       item.appendChild(document.createElement('dt')).textContent = name;
-      item.appendChild(document.createElement('dd')).textContent = readBest(bucket);
+      const value = item.appendChild(document.createElement('dd'));
+      value.textContent = readBest(bucket);
+      value.classList.toggle('zero', readBest(bucket) === 0);
     }
+    // Erasing needs a second tap, and there is nothing to erase when every best is 0.
+    $('reset-confirm').hidden = true;
+    $('reset-button').hidden = false;
+    $('reset-button').disabled = Object.keys(BUCKETS).every((bucket) => readBest(bucket) === 0);
+  }
+
+  // ---------- Motion ----------
+
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  // Restarts a CSS animation by removing its class, forcing a reflow, and adding it back.
+  function replay(element, ...classes) {
+    element.classList.remove(...classes);
+    void element.offsetWidth;
+    element.classList.add(...classes);
+  }
+
+  function confetti(card) {
+    if (reducedMotion.matches) return;
+    card.querySelector('.confetti')?.remove();
+    const layer = card.appendChild(document.createElement('div'));
+    layer.className = 'confetti';
+    layer.setAttribute('aria-hidden', 'true');
+    const colors = ['var(--accent)', 'var(--good)', 'var(--text)', 'var(--muted)'];
+    for (let i = 0; i < 36; i++) {
+      const piece = layer.appendChild(document.createElement('i'));
+      piece.style.setProperty('--x', `${Math.random() * 100}%`);
+      piece.style.setProperty('--dx', `${Math.round((Math.random() - 0.5) * 120)}px`);
+      piece.style.setProperty('--rot', `${Math.round((Math.random() - 0.5) * 900)}deg`);
+      piece.style.setProperty('--delay', `${Math.round(Math.random() * 250)}ms`);
+      piece.style.setProperty('--c', colors[i % colors.length]);
+    }
+    setTimeout(() => layer.remove(), 1500);
   }
 
   // ---------- Game ----------
@@ -207,15 +250,32 @@
     const ids = new Set(subtopics.map((s) => s.id));
     const pool = window.QUESTIONS.filter((q) => ids.has(q.subtopic));
     run = { ...classify(subtopics), pool, total: pool.length, streak: 0, level: 1, question: null };
+    run.previousBest = run.full ? readBest(run.bucket) : 0;
 
-    $('start-screen').hidden = true;
-    $('game-screen').hidden = false;
+    // "Play again" starts a new run on the same screen. Otherwise the run gets its
+    // own history entry, so Back ends it like Quit does.
+    if (current !== 'game') go('game');
     nextQuestion();
+  }
+
+  // Starts at once with the remembered selection. The play screen goes into the
+  // history first, so leaving the run lands there, as it does after a normal start.
+  function quickPlay() {
+    if (!mathReady || !selectedSubtopics().length) return;
+    go('play');
+    startRun();
   }
 
   function updateScorebar() {
     $('streak').textContent = run.streak;
     $('level').textContent = run.level;
+    const segments = [...$('level-bar').children];
+    const shown = segments.filter((s) => s.classList.contains('on')).length;
+    segments.forEach((segment, i) => segment.classList.toggle('on', i < run.level));
+    // Flash the new segment, but not when a new run resets the bar.
+    if (run.level > shown && shown > 0) replay(segments[run.level - 1], 'rise');
+    else segments.forEach((segment) => segment.classList.remove('rise'));
+    $('level-bar').setAttribute('aria-label', `Level ${run.level} of ${MAX_LEVEL}`);
     $('best-label').textContent = run.full
       ? `${BUCKETS[run.bucket]} best ${readBest(run.bucket)}`
       : 'Practice run';
@@ -254,18 +314,60 @@
     });
 
     updateScorebar();
+    replay($('topic').parentElement, 'enter');
+    replay(choices, 'enter');
     math($('figure'));
     math($('stem'));
     math(choices);
+    fitStem();
     window.scrollTo(0, 0);
     $('stem').focus({ preventScroll: true });
   }
 
-  function mark(button, className, text) {
+  // The end-of-run summary: streak, level reached, best, and how this run compares.
+  function showSummary() {
+    const name = BUCKETS[run.bucket];
+    const best = run.full ? readBest(run.bucket) : 0;
+    const isNew = run.full && run.streak > run.previousBest;
+
+    $('new-best').hidden = !isNew;
+    if (isNew) replay($('new-best'), 'pop');
+    $('sum-streak').textContent = run.streak;
+    $('sum-level').textContent = `${run.level}/${MAX_LEVEL}`;
+    $('sum-best').textContent = run.full ? best : '–';
+
+    let note = `You cleared ${run.streak} of ${run.total} questions.`;
+    if (!run.full) note += ' Practice run, so no best is recorded.';
+    else if (isNew) note += run.previousBest ? ` Your ${name} best was ${run.previousBest}.` : ` This is your first ${name} best.`;
+    else if (best === 0) note += '';
+    else if (run.streak === best) note += ` That ties your ${name} best.`;
+    else note += ` ${best - run.streak} short of your ${name} best.`;
+    $('sum-note').textContent = note;
+    $('summary').hidden = false;
+  }
+
+  // The check or cross replaces the letter in its badge. The badge keeps its size,
+  // so marking an answer never changes the layout.
+  function mark(button, className, symbol, label) {
     button.classList.add(className);
-    const note = button.appendChild(document.createElement('span'));
-    note.className = 'mark';
-    note.textContent = text;
+    const badge = button.querySelector('.letter');
+    badge.textContent = symbol;
+    const note = badge.appendChild(document.createElement('span'));
+    note.className = 'sr-only';
+    note.textContent = label;
+  }
+
+  // Long inline math cannot wrap. If the question is wider than the screen, the
+  // text shrinks just enough to fit, and scrolls sideways only as a last resort.
+  function fitStem() {
+    const stem = $('stem');
+    stem.style.fontSize = '';
+    stem.classList.remove('scroll');
+    if (stem.scrollWidth <= stem.clientWidth) return;
+    const base = parseFloat(getComputedStyle(stem).fontSize);
+    const size = Math.max(16, Math.floor(base * (stem.clientWidth / stem.scrollWidth) * 0.98));
+    stem.style.fontSize = `${size}px`;
+    if (stem.scrollWidth > stem.clientWidth) stem.classList.add('scroll');
   }
 
   function choose(picked) {
@@ -278,7 +380,7 @@
     let finished = true;
 
     if (right) {
-      mark(picked, 'correct', '✓ Correct');
+      mark(picked, 'correct', '✓', 'Correct');
       run.streak += 1;
       if (run.full) saveBest(run.bucket, run.streak);
       if (run.pool.length) {
@@ -289,19 +391,29 @@
         text = `You answered all ${run.total} selected questions.`;
       }
     } else {
-      mark(picked, 'wrong', '✗ Yours');
-      mark(buttons.find((b) => b.dataset.correct === 'true'), 'correct', '✓ Correct');
+      mark(picked, 'wrong', '✗', 'Your answer, wrong');
+      mark(buttons.find((b) => b.dataset.correct === 'true'), 'correct', '✓', 'Correct answer');
       title = `Streak ended at ${run.streak}`;
       text = run.question.explanation;
     }
 
     updateScorebar();
+    // The streak number bounces when it goes up, harder at 5, 10, 15 and so on.
+    if (right) {
+      $('streak').classList.remove('milestone');
+      replay($('streak'), 'bump');
+      if (run.streak % 5 === 0) $('streak').classList.add('milestone');
+    }
+    $('feedback').dataset.result = right ? (finished ? 'win' : 'right') : 'miss';
     $('feedback-title').textContent = title;
     $('feedback-text').textContent = text;
     $('next-button').hidden = finished;
     $('again-button').hidden = !finished;
     $('menu-button').hidden = !finished;
+    $('summary').hidden = true;
+    if (finished) showSummary();
     $('feedback').hidden = false;
+    if (finished && right) confetti($('feedback'));
     math($('feedback-text'));
     // The answers are disabled now, so keyboard focus moves to the main button.
     // Enter then continues, and Tab starts from a sensible place.
@@ -309,13 +421,70 @@
     $('feedback').scrollIntoView({ block: 'nearest' });
   }
 
-  function showMenu() {
-    run = null;
-    $('game-screen').hidden = true;
-    $('start-screen').hidden = false;
-    renderStartScreen();
+  // ---------- Screens ----------
+
+  // Each screen is a hash route (#home, #play, #best, #how, #game), so the
+  // browser Back button moves between them.
+  const ROUTES = ['home', 'play', 'best', 'how', 'game'];
+  let current = null;
+
+  const routeFromHash = () => {
+    const name = location.hash.slice(1);
+    return ROUTES.includes(name) ? name : 'home';
+  };
+
+  function updateHome() {
+    const top = Math.max(...Object.keys(BUCKETS).map(readBest));
+    $('home-best').hidden = top === 0;
+    $('home-best-number').textContent = top;
+    const subtopics = selectedSubtopics();
+    $('quick-button').disabled = !mathReady || subtopics.length === 0;
+    if (!subtopics.length) {
+      $('quick-note').textContent = '';
+      return;
+    }
+    const { bucket, full } = classify(subtopics);
+    const count = window.QUESTIONS.filter((q) => subtopics.some((s) => s.id === q.subtopic)).length;
+    $('quick-note').textContent = `Quick play starts your last selection: ${full ? BUCKETS[bucket] : 'custom set'}, ${count} questions.`;
+  }
+
+  function show(route) {
+    // Leaving the game screen in any way, Back included, ends the run.
+    if (route !== 'game') run = null;
+    // A reload or a typed link cannot resume a run.
+    if (route === 'game' && !run) {
+      history.replaceState({ depth: 0 }, '', '#play');
+      route = 'play';
+    }
+    current = route;
+    for (const name of ROUTES) $(name).hidden = name !== route;
+    if (route === 'home') updateHome();
+    if (route === 'play') renderStartScreen();
+    if (route === 'best') renderBests();
     window.scrollTo(0, 0);
   }
+
+  function go(route) {
+    const depth = ((history.state && history.state.depth) || 0) + 1;
+    history.pushState({ depth }, '', `#${route}`);
+    show(route);
+  }
+
+  // In-app Back: step back through the history when the app put entries there,
+  // otherwise (a reload, a shared link) go to the home screen.
+  function back() {
+    if (history.state && history.state.depth > 0) {
+      history.back();
+    } else {
+      history.replaceState({ depth: 0 }, '', '#home');
+      show('home');
+    }
+  }
+
+  window.addEventListener('popstate', () => show(routeFromHash()));
+  // Fonts and screen size can change the width of a question after it is drawn.
+  window.addEventListener('resize', () => run && fitStem());
+  if (document.fonts) document.fonts.ready.then(() => run && fitStem());
 
   // ---------- Wiring ----------
 
@@ -333,9 +502,30 @@
   $('start-button').addEventListener('click', startRun);
   $('again-button').addEventListener('click', startRun);
   $('next-button').addEventListener('click', nextQuestion);
-  $('menu-button').addEventListener('click', showMenu);
-  $('quit-button').addEventListener('click', showMenu);
+  $('menu-button').addEventListener('click', back);
+  $('quit-button').addEventListener('click', back);
+  $('quick-button').addEventListener('click', quickPlay);
+  $('reset-button').addEventListener('click', () => {
+    $('reset-button').hidden = true;
+    $('reset-confirm').hidden = false;
+    $('reset-no').focus();
+  });
+  $('reset-no').addEventListener('click', () => {
+    renderBests();
+    $('reset-button').focus();
+  });
+  $('reset-yes').addEventListener('click', () => {
+    resetBests();
+    renderBests();
+    document.querySelector('#best [data-back]').focus();
+  });
   $('reload-button').addEventListener('click', () => location.reload());
+  for (const button of document.querySelectorAll('[data-go]')) {
+    button.addEventListener('click', () => go(button.dataset.go));
+  }
+  for (const button of document.querySelectorAll('[data-back]')) {
+    button.addEventListener('click', back);
+  }
 
   // Keys 1 to 4 pick an answer, Enter moves on. Enter is left alone when a button
   // has focus, because the browser already presses that button.
@@ -353,5 +543,6 @@
 
   $('math-error').hidden = mathReady;
   loadSelection();
-  renderStartScreen();
+  history.replaceState({ depth: (history.state && history.state.depth) || 0 }, '');
+  show(routeFromHash());
 })();

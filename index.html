@@ -7,6 +7,8 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css"
         integrity="sha384-WwGtaC6ywCHxA5cstpj/3+xIZvTez8dq2IcBQaXRkenHZ7FVVq1ZROtURwfbtTlG" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/plus-jakarta-sans@5.3.0/wght.css"
+        integrity="sha384-CriTXMxa9KSWUY4RPeIP7Xe+CI39CEWYo20uac1eZ4erQw31mZTTxvq6xZdWgidR" crossorigin="anonymous">
   <link rel="stylesheet" href="style.css">
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.js"
           integrity="sha384-a1WQdjRj162i159OYq041X6I4K8NenkrI09LlPmiHg0YOb7CR+wJOraXwK9abpnE" crossorigin="anonymous"></script>
@@ -18,14 +20,63 @@
 </head>
 <body>
   <main>
-    <section id="start-screen">
-      <h1>Calc Streak</h1>
-      <p class="lead">AP Calculus AB/BC, Units 1 to 3. Questions get harder as your streak grows. One miss ends it.</p>
+    <div id="math-error" class="notice" role="alert" hidden>
+      <p><strong>The math display did not load.</strong> The game needs an internet connection to fetch it, so it cannot start yet. Check your connection and try again.</p>
+      <button type="button" id="reload-button">Reload page</button>
+    </div>
 
-      <div id="math-error" class="notice" role="alert" hidden>
-        <p><strong>The math display did not load.</strong> The game needs an internet connection to fetch it, so it cannot start yet. Check your connection and try again.</p>
-        <button type="button" id="reload-button">Reload page</button>
+    <section id="home" class="screen" hidden>
+      <h1 class="title">Calc Streak</h1>
+      <p class="lead">AP Calculus AB/BC, Units 1 to 3. Questions get harder as your streak grows. One miss ends it.</p>
+      <p id="home-best" class="home-best" hidden>
+        <span class="hero-label">Your best streak</span>
+        <strong class="hero-number" id="home-best-number">0</strong>
+      </p>
+      <nav class="menu" aria-label="Main menu">
+        <button type="button" class="primary big" data-go="play">Play</button>
+        <button type="button" id="quick-button">Quick play</button>
+        <p id="quick-note" class="hint"></p>
+        <div class="menu-row">
+          <button type="button" data-go="best">Best streaks</button>
+          <button type="button" data-go="how">How it works</button>
+        </div>
+      </nav>
+    </section>
+
+    <section id="best" class="screen" hidden>
+      <button type="button" class="link back" data-back>← Back</button>
+      <h1>Best streaks</h1>
+      <dl id="bests" class="bests"></dl>
+      <p class="hint">A best is saved on this device only, and only for full unit sets. Practice runs do not count.</p>
+      <div class="reset">
+        <button type="button" id="reset-button" class="link danger">Reset all bests</button>
+        <div id="reset-confirm" class="reset-confirm" role="alert" hidden>
+          <p><strong>Erase every best streak?</strong> This cannot be undone.</p>
+          <div class="actions">
+            <button type="button" id="reset-yes" class="danger-solid">Erase all</button>
+            <button type="button" id="reset-no">Keep them</button>
+          </div>
+        </div>
       </div>
+    </section>
+
+    <section id="how" class="screen" hidden>
+      <button type="button" class="link back" data-back>← Back</button>
+      <h1>How it works</h1>
+      <ol class="rules">
+        <li><strong>Answer in a row.</strong> Each question has four choices. Every correct answer adds one to your streak.</li>
+        <li><strong>It gets harder.</strong> The level rises with your streak, from 1 up to 5, and stays at 5 after that.</li>
+        <li><strong>One miss ends the run.</strong> A wrong answer stops your streak and shows the right answer with an explanation.</li>
+        <li><strong>Win by clearing the set.</strong> Answer every question in your selection and you win.</li>
+        <li><strong>Best streaks need a full set.</strong> Pick a highlighted unit button with every subtopic ticked and your streak can set a record. Untick a subtopic and the run is practice only.</li>
+      </ol>
+      <p class="hint keys">Keyboard: press 1 to 4 to answer, then Enter for the next question.</p>
+      <button type="button" class="primary" data-go="play">Play</button>
+    </section>
+
+    <section id="play" class="screen" hidden>
+      <button type="button" class="link back" data-back>← Back</button>
+      <h1>Choose your questions</h1>
 
       <fieldset class="units">
         <legend>Units</legend>
@@ -36,29 +87,45 @@
 
       <p id="run-type" class="run-type" aria-live="polite"></p>
       <button type="button" id="start-button" class="primary">Start</button>
-
-      <h2>Best streaks</h2>
-      <dl id="bests" class="bests"></dl>
       <p class="hint">A best is recorded only when a unit button is highlighted, which means every subtopic of those units is ticked. Ticking only some subtopics makes a practice run.</p>
     </section>
 
-    <section id="game-screen" hidden>
+    <section id="game" class="screen" hidden>
       <header class="scorebar">
-        <span>Streak <strong id="streak">0</strong></span>
-        <span>Level <strong id="level">1</strong>/5</span>
-        <span id="best-label"></span>
-        <button type="button" id="quit-button" class="link">Quit</button>
+        <div class="hero">
+          <span class="hero-label">Streak</span>
+          <strong id="streak" class="hero-number">0</strong>
+        </div>
+        <div class="meta">
+          <button type="button" id="quit-button" class="link">Quit</button>
+          <div id="level-bar" class="level-bar" role="img" aria-label="Level">
+            <i></i><i></i><i></i><i></i><i></i>
+          </div>
+          <span class="sr-only">Level <span id="level">1</span> of 5</span>
+          <span id="best-label" class="best-label"></span>
+        </div>
       </header>
 
-      <p id="topic" class="topic"></p>
-      <div id="figure"></div>
-      <div id="stem" class="stem" tabindex="-1"></div>
+      <div class="card question">
+        <p id="topic" class="topic"></p>
+        <div id="figure"></div>
+        <div id="stem" class="stem" tabindex="-1"></div>
+      </div>
       <div id="choices" class="choices"></div>
       <p class="hint keys">Keyboard: press 1 to 4 to answer (A to D), then Enter for the next question.</p>
 
       <div id="feedback" class="feedback" aria-live="polite" hidden>
         <h2 id="feedback-title"></h2>
         <p id="feedback-text"></p>
+        <div id="summary" class="summary" hidden>
+          <p id="new-best" class="new-best" hidden>New best!</p>
+          <dl class="stats">
+            <div><dt>Streak</dt><dd id="sum-streak" class="stat-streak">0</dd></div>
+            <div><dt>Level reached</dt><dd id="sum-level">1/5</dd></div>
+            <div><dt>Best</dt><dd id="sum-best">0</dd></div>
+          </dl>
+          <p id="sum-note" class="hint"></p>
+        </div>
         <div class="actions">
           <button type="button" id="next-button" class="primary">Next question</button>
           <button type="button" id="again-button" class="primary">Play again</button>
@@ -67,7 +134,7 @@
       </div>
     </section>
 
-    <footer class="site-footer">Calc Streak v1.0.2</footer>
+    <footer class="site-footer">Calc Streak v1.1.0</footer>
   </main>
   <noscript><p>This game needs JavaScript.</p></noscript>
 </body>

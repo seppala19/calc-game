@@ -8,14 +8,17 @@ It is a static website (HTML, CSS and JavaScript, no frameworks), and it works o
 
 ## How it plays
 
+- The home screen has Play, Quick play (starts at once with your last selection), Best streaks and How it works. The browser Back button moves between these screens, and leaving a run ends it like Quit does.
 - Four choices per question, in the style of the AP exam.
 - The level rises by one for each correct answer, up to level 5. If no unused question is left at the current level, the game uses the nearest level that has one. The level shown never goes down.
 - A wrong answer ends the streak and shows the correct answer with an explanation.
 - You win by answering every question in your selection.
 - Your best streaks are saved in your own browser. There is a separate best for each combination of units: Unit 1, 2, 3, Units 1+2, 1+3, 2+3, and all three.
 - A best is recorded only when every subtopic of the chosen units is ticked. Ticking only some subtopics makes a practice run.
+- When a run ends, a summary shows your streak, the level you reached, your best, and whether you set a new best. The Best streaks screen has a button to erase all bests, with a confirmation.
 - Your last selection of units and subtopics is remembered.
 - On a keyboard, press **1** to **4** to answer and **Enter** for the next question.
+- Short animations mark right and wrong answers and a rising streak. They are switched off when your device asks for reduced motion.
 
 ## What it covers
 
@@ -28,7 +31,7 @@ Average and instantaneous rates of change, definition of the derivative, differe
 **Unit 3: Differentiation, Composite, Implicit and Inverse Functions**
 Chain rule, implicit differentiation, derivatives of inverse functions, derivatives of inverse trig functions, choosing and combining rules, higher-order derivatives.
 
-There are 200 questions: 10 per subtopic, 2 for each level. They are original practice problems in the style of the AP exam, not College Board material. The answer key was checked by solving each question independently and confirming that exactly one choice is correct.
+There are 400 questions: 20 per subtopic, 4 for each level. They are original practice problems in the style of the AP exam, not College Board material. The answer key was checked by solving each question independently and confirming that exactly one choice is correct.
 
 ## Files
 
@@ -42,7 +45,7 @@ There are 200 questions: 10 per subtopic, 2 for each level. They are original pr
 | `review.html`, `review.js` | A page that lists every question with its answer and explanation |
 | `favicon.svg` | Tab icon |
 
-The math is shown with [KaTeX](https://katex.org), loaded from a CDN, so the game needs an internet connection. If it cannot load, the game says so and does not start.
+The math is shown with [KaTeX](https://katex.org), and the text uses the Plus Jakarta Sans font. Both are loaded from a CDN, so the game needs an internet connection. If it cannot load, the game says so and does not start.
 
 ## Checking or adding questions
 
@@ -67,3 +70,7 @@ To add a question, add an entry to `window.QUESTIONS` in `questions.js`:
 - The explanation is shown after a wrong answer, so it must not refer to choice letters, because the order is shuffled.
 - A question can have an optional `figure`: a table (`{ type: 'table', rows: [...] }`) or a graph (`{ type: 'graph', x, y, label, ... }`). Existing questions such as `gt-1a` and `gt-1b` show how to write them.
 - To add a subtopic, add it to `window.SUBTOPICS` with its unit number (1 to 3). Subtopics with no questions show as "coming soon".
+
+## Run it yourself
+
+There is no build step. Open `index.html` in a browser. To publish it, put the files in a GitHub repository and turn on GitHub Pages (Settings, Pages, deploy from the `main` branch, root folder).
