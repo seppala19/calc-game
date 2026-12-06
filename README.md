@@ -67,7 +67,3 @@ To add a question, add an entry to `window.QUESTIONS` in `questions.js`:
 - The explanation is shown after a wrong answer, so it must not refer to choice letters, because the order is shuffled.
 - A question can have an optional `figure`: a table (`{ type: 'table', rows: [...] }`) or a graph (`{ type: 'graph', x, y, label, ... }`). Existing questions such as `gt-1a` and `gt-1b` show how to write them.
 - To add a subtopic, add it to `window.SUBTOPICS` with its unit number (1 to 3). Subtopics with no questions show as "coming soon".
-
-## Run it yourself
-
-There is no build step. Open `index.html` in a browser. To publish it, put the files in a GitHub repository and turn on GitHub Pages (Settings, Pages, deploy from the `main` branch, root folder).
