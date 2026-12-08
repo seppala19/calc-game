@@ -1,6 +1,6 @@
 # Calc Streak
 
-A streak game for AP Calculus AB/BC, covering Units 1 to 3. Answer multiple-choice questions in a row. Each correct answer makes the next question harder, and one wrong answer ends the streak.
+A streak game for AP Calculus AB/BC, covering Units 1 to 4. Answer multiple-choice questions in a row. Each correct answer makes the next question harder, and one wrong answer ends the streak.
 
 **Play it:** https://seppala19.github.io/calc-game/
 
@@ -13,8 +13,9 @@ It is a static website (HTML, CSS and JavaScript, no frameworks), and it works o
 - The level rises by one for each correct answer, up to level 5. If no unused question is left at the current level, the game uses the nearest level that has one. The level shown never goes down.
 - A wrong answer ends the streak and shows the correct answer with an explanation.
 - You win by answering every question in your selection.
-- Your best streaks are saved in your own browser. There is a separate best for each combination of units: Unit 1, 2, 3, Units 1+2, 1+3, 2+3, and all three.
-- A best is recorded only when every subtopic of the chosen units is ticked. Ticking only some subtopics makes a practice run.
+- Your best streaks are saved in your own browser. There is a separate best for Unit 1, 2, 3 and 4, for Units 1–3, for all four units, and for the pairs 1+2, 1+3 and 2+3. The buttons cover the first six; a pair is chosen by picking All units and clearing the other units.
+- A best is recorded only when every subtopic of the chosen units is ticked. Anything else is a practice run.
+- A best earned as "All units" before Unit 4 existed is now shown as Units 1–3.
 - When a run ends, a summary shows your streak, the level you reached, your best, and whether you set a new best. The Best streaks screen has a button to erase all bests, with a confirmation.
 - Your last selection of units and subtopics is remembered.
 - On a keyboard, press **1** to **4** to answer and **Enter** for the next question.
@@ -41,7 +42,10 @@ Average and instantaneous rates of change, definition of the derivative, differe
 **Unit 3: Differentiation, Composite, Implicit and Inverse Functions**
 Chain rule, implicit differentiation, derivatives of inverse functions, derivatives of inverse trig functions, choosing and combining rules, higher-order derivatives.
 
-There are 400 questions: 20 per subtopic, 4 for each level. They are original practice problems in the style of the AP exam, not College Board material. The answer key was checked by solving each question independently and confirming that exactly one choice is correct.
+**Unit 4: Contextual Applications of Differentiation**
+The meaning of the derivative in context, straight-line motion, rates of change in other contexts, related rates, local linearity and linear approximation, L'Hôpital's rule.
+
+There are 580 questions: 20 per subtopic in Units 1 and 2 (4 for each level), 40 per subtopic in Unit 3 (8 for each level), and 10 per subtopic in Unit 4 (2 for each level). They are original practice problems in the style of the AP exam, not College Board material. The answer key was checked by solving each question independently and confirming that exactly one choice is correct.
 
 ## Files
 
@@ -97,7 +101,7 @@ To add a question, add an entry to `window.QUESTIONS` in `questions.js`:
 - Keep the wrong choices similar in length and style to the correct one.
 - The explanation is shown after a wrong answer, so it must not refer to choice letters, because the order is shuffled.
 - A question can have an optional `figure`: a table (`{ type: 'table', rows: [...] }`) or a graph (`{ type: 'graph', x, y, label, ... }`). Existing questions such as `gt-1a` and `gt-1b` show how to write them.
-- To add a subtopic, add it to `window.SUBTOPICS` with its unit number (1 to 3). Subtopics with no questions show as "coming soon".
+- To add a subtopic, add it to `window.SUBTOPICS` with its unit number (1 to 4). Subtopics with no questions show as "coming soon".
 
 ## Run it yourself
 

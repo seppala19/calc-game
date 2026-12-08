@@ -1,7 +1,7 @@
 {
   "name": "Calc Streak",
   "short_name": "Calc Streak",
-  "description": "A streak game for AP Calculus AB/BC, Units 1 to 3.",
+  "description": "A streak game for AP Calculus AB/BC, Units 1 to 4.",
   "id": "/calc-game/",
   "start_url": "./",
   "scope": "./",

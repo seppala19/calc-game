@@ -218,7 +218,6 @@ button:not(:disabled):active { transform: scale(0.98); }
 
 .unit-buttons { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; }
 .unit-buttons button { padding-left: 0.25rem; padding-right: 0.25rem; white-space: nowrap; box-shadow: none; }
-.unit-buttons button:last-child { grid-column: 1 / -1; }
 .unit-buttons button[aria-pressed="true"] {
   background: var(--accent);
   border-color: var(--accent);
@@ -242,7 +241,6 @@ button:not(:disabled):active { transform: scale(0.98); }
 
 .bests { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; margin: 1rem 0; text-align: center; }
 .bests div { padding: 0.75rem 0.5rem; }
-.bests div:last-child { grid-column: 1 / -1; }
 .bests dt { color: var(--muted); font-size: 0.8rem; font-weight: 600; }
 .bests dd { margin: 0; font-size: 2rem; font-weight: 800; line-height: 1.2; color: var(--accent); font-variant-numeric: tabular-nums; }
 .bests dd.zero { color: var(--muted); }

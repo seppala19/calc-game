@@ -1,13 +1,15 @@
 (function () {
   const MAX_LEVEL = 5;
   const STORAGE_PREFIX = 'calc-streak.best.';
-  // One best streak per combination of units.
+  // The unit sets that keep a best streak. Other mixes are practice.
   const BUCKETS = {
-    u1: 'Unit 1', u2: 'Unit 2', u3: 'Unit 3',
+    u1: 'Unit 1', u2: 'Unit 2', u3: 'Unit 3', u4: 'Unit 4',
+    u123: 'Units 1–3', all: 'All units',
     u12: 'Units 1+2', u13: 'Units 1+3', u23: 'Units 2+3',
-    all: 'All units',
   };
-  const UNITS = [1, 2, 3];
+  // The sets with their own button. The pairs are reached by unticking subtopics.
+  const BUTTONS = ['u1', 'u2', 'u3', 'u4', 'u123', 'all'];
+  const UNITS = [1, 2, 3, 4];
   const SELECTION_KEY = 'calc-streak.selection';
   const LETTERS = ['A', 'B', 'C', 'D'];
 
@@ -56,18 +58,21 @@
   }
 
   // The best-streak bucket comes from the units of the ticked subtopics.
-  // "full" means every subtopic of those units is ticked.
+  // "full" means every subtopic of those units is ticked and the set keeps a best.
   function classify(subtopics) {
     const units = new Set(subtopics.map((s) => s.unit));
     const bucket = units.size === UNITS.length ? 'all' : `u${[...units].sort().join('')}`;
-    const full = window.SUBTOPICS.filter((s) => units.has(s.unit)).every((s) => subtopics.includes(s));
+    const full = bucket in BUCKETS
+      && window.SUBTOPICS.filter((s) => units.has(s.unit)).every((s) => subtopics.includes(s));
     return { bucket, full };
   }
 
   // ---------- Best streaks ----------
 
-  // Units 1+2 keeps its earlier storage name, so a saved "Both" best still shows.
-  const storageKey = (bucket) => STORAGE_PREFIX + (bucket === 'u12' ? 'both' : bucket);
+  // Earlier storage names are kept, so saved bests keep their meaning: "Both" was
+  // Units 1+2, and "all" was Units 1 to 3 before Unit 4 existed.
+  const STORAGE_NAMES = { u12: 'both', u123: 'all', all: 'u1234' };
+  const storageKey = (bucket) => STORAGE_PREFIX + (STORAGE_NAMES[bucket] || bucket);
 
   function readBest(bucket) {
     try {
@@ -176,6 +181,8 @@
     const list = $('bests');
     list.textContent = '';
     for (const [bucket, name] of Object.entries(BUCKETS)) {
+      // A pair has no button, so it is listed only once it has a record.
+      if (!BUTTONS.includes(bucket) && readBest(bucket) === 0) continue;
       const item = list.appendChild(document.createElement('div'));
       item.appendChild(document.createElement('dt')).textContent = name;
       const value = item.appendChild(document.createElement('dd'));
@@ -515,11 +522,11 @@
 
   // ---------- Wiring ----------
 
-  for (const [bucket, name] of Object.entries(BUCKETS)) {
+  for (const bucket of BUTTONS) {
     const button = $('unit-buttons').appendChild(document.createElement('button'));
     button.type = 'button';
     button.dataset.unit = bucket;
-    button.textContent = name;
+    button.textContent = BUCKETS[bucket];
     button.addEventListener('click', () => {
       unitChoice = bucket;
       unticked.clear();
