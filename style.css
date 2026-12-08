@@ -245,6 +245,38 @@ button:not(:disabled):active { transform: scale(0.98); }
 .bests dd { margin: 0; font-size: 2rem; font-weight: 800; line-height: 1.2; color: var(--accent); font-variant-numeric: tabular-nums; }
 .bests dd.zero { color: var(--muted); }
 
+/* ---------- Formula sheet ---------- */
+
+.jump {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.4rem;
+  padding: 0.5rem 0;
+  background: var(--bg);
+}
+.jump button { min-height: 2.75rem; padding: 0.25rem; white-space: nowrap; box-shadow: none; }
+
+.sheet {
+  margin: 0 0 0.75rem;
+  padding: 0 1rem;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  scroll-margin-top: 4.25rem;
+  overflow-wrap: break-word;
+}
+.sheet summary { padding: 0.9rem 0; font-weight: 800; cursor: pointer; }
+.sheet h2 { margin: 1.25rem 0 0.4rem; font-size: 1.02rem; border-top: 1px solid var(--line); padding-top: 0.9rem; }
+.sheet p { margin: 0.4rem 0; }
+.sheet ul, .sheet ol { margin: 0.4rem 0; padding-left: 1.25rem; }
+.sheet li { margin: 0.35rem 0; }
+.sheet ul.formula-list { list-style: none; padding-left: 0; }
+.sheet ul.formula-list li { margin: 0.7rem 0; }
+.sheet[open] { padding-bottom: 0.75rem; }
+
 /* ---------- Game ---------- */
 
 .scorebar {

@@ -431,10 +431,21 @@
 
   // ---------- Screens ----------
 
-  // Each screen is a hash route (#home, #play, #best, #how, #game), so the
-  // browser Back button moves between them.
-  const ROUTES = ['home', 'play', 'best', 'how', 'game'];
+  // Each screen is a hash route (#home, #play, #best, #how, #formulas, #game), so
+  // the browser Back button moves between them.
+  const ROUTES = ['home', 'play', 'best', 'how', 'formulas', 'game'];
   let current = null;
+
+  // The sheet's math is drawn the first time it is opened. Units start open on a
+  // wide screen and closed on a phone, where the four headings then fit at once.
+  let sheetReady = false;
+  function prepareFormulas() {
+    if (sheetReady) return;
+    sheetReady = true;
+    const wide = window.matchMedia('(min-width: 640px)').matches;
+    for (const sheet of document.querySelectorAll('.sheet')) sheet.open = wide;
+    math($('formulas'));
+  }
 
   const routeFromHash = () => {
     const name = location.hash.slice(1);
@@ -474,6 +485,7 @@
     if (route === 'home') updateHome();
     if (route === 'play') renderStartScreen();
     if (route === 'best') renderBests();
+    if (route === 'formulas') prepareFormulas();
     if (changed) window.scrollTo(0, 0);
   }
 
@@ -561,6 +573,14 @@
   }
   for (const button of document.querySelectorAll('[data-back]')) {
     button.addEventListener('click', back);
+  }
+  // Jumping scrolls instead of changing the hash, which names the screen.
+  for (const button of document.querySelectorAll('[data-unit-jump]')) {
+    button.addEventListener('click', () => {
+      const sheet = $(`sheet-${button.dataset.unitJump}`);
+      sheet.open = true;
+      sheet.scrollIntoView({ block: 'start', behavior: reducedMotion.matches ? 'auto' : 'smooth' });
+    });
   }
 
   // Keys 1 to 4 pick an answer, Enter moves on. Enter is left alone when a button

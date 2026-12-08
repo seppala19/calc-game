@@ -8,7 +8,7 @@ It is a static website (HTML, CSS and JavaScript, no frameworks), and it works o
 
 ## How it plays
 
-- The home screen has Play, Quick play (starts at once with your last selection), Best streaks and How it works. The browser Back button moves between these screens, and leaving a run ends it like Quit does.
+- The home screen has Play, Quick play (starts at once with your last selection), Formula sheet (Units 1 to 4, a study aid: the AP exam does not provide one), Best streaks and How it works. The browser Back button moves between these screens, and leaving a run ends it like Quit does.
 - Four choices per question, in the style of the AP exam.
 - The level rises by one for each correct answer, up to level 5. If no unused question is left at the current level, the game uses the nearest level that has one. The level shown never goes down.
 - A wrong answer ends the streak and shows the correct answer with an explanation.

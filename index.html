@@ -41,6 +41,7 @@
         <button type="button" class="primary big" data-go="play">Play</button>
         <button type="button" id="quick-button">Quick play</button>
         <p id="quick-note" class="hint"></p>
+        <button type="button" data-go="formulas">Formula sheet</button>
         <div class="menu-row">
           <button type="button" data-go="best">Best streaks</button>
           <button type="button" data-go="how">How it works</button>
@@ -78,6 +79,218 @@
       <p class="hint keys">Keyboard: press 1 to 4 to answer, then Enter for the next question.</p>
       <button type="button" class="primary" data-go="play">Play</button>
       <p class="hint"><a href="privacy.html">Privacy: what this game stores</a></p>
+    </section>
+
+    <section id="formulas" class="screen" hidden>
+      <button type="button" class="link back" data-back>← Back</button>
+      <h1>Formula sheet</h1>
+      <p class="hint">Study aid. The AP Calculus exam does not provide a formula sheet.</p>
+      <nav class="jump" aria-label="Jump to a unit">
+        <button type="button" data-unit-jump="1">Unit 1</button>
+        <button type="button" data-unit-jump="2">Unit 2</button>
+        <button type="button" data-unit-jump="3">Unit 3</button>
+        <button type="button" data-unit-jump="4">Unit 4</button>
+      </nav>
+
+      <details id="sheet-1" class="sheet">
+        <summary>Unit 1: Limits and continuity</summary>
+
+        <h2>Limit laws</h2>
+        <p>Suppose \(\displaystyle\lim_{x\to a}f(x)=L\) and \(\displaystyle\lim_{x\to a}g(x)=M\) both exist, and \(c\) is a constant.</p>
+        <ul class="formula-list">
+          <li>\(\lim\,[f(x)\pm g(x)]=L\pm M\)</li>
+          <li>\(\lim\,[c\,f(x)]=cL\)</li>
+          <li>\(\lim\,[f(x)\,g(x)]=LM\)</li>
+          <li>\(\displaystyle\lim\frac{f(x)}{g(x)}=\frac{L}{M}\), if \(M\ne0\)</li>
+          <li>\(\lim\,[f(x)]^n=L^n\), for a positive integer \(n\)</li>
+          <li>\(\lim\sqrt[n]{f(x)}=\sqrt[n]{L}\) (if \(n\) is even, \(L&gt;0\))</li>
+        </ul>
+        <p>If \(\displaystyle\lim_{x\to a}g(x)=b\) and \(f\) is continuous at \(b\), then \(\displaystyle\lim_{x\to a}f(g(x))=f(b)\).</p>
+
+        <h2>Two trigonometric limits</h2>
+        <p>With \(x\) in radians:</p>
+        <ul class="formula-list">
+          <li>\(\displaystyle\lim_{x\to0}\frac{\sin x}{x}=1\)</li>
+          <li>\(\displaystyle\lim_{x\to0}\frac{1-\cos x}{x}=0\)</li>
+        </ul>
+
+        <h2>Squeeze theorem</h2>
+        <p>If \(g(x)\le f(x)\le h(x)\) for all \(x\) near \(a\) (except possibly at \(a\)), and \(\displaystyle\lim_{x\to a}g(x)=\lim_{x\to a}h(x)=L\), then \(\displaystyle\lim_{x\to a}f(x)=L\).</p>
+
+        <h2>Continuity at a point</h2>
+        <p>\(f\) is continuous at \(x=a\) when all three hold:</p>
+        <ol>
+          <li>\(f(a)\) is defined,</li>
+          <li>\(\displaystyle\lim_{x\to a}f(x)\) exists, and</li>
+          <li>\(\displaystyle\lim_{x\to a}f(x)=f(a)\).</li>
+        </ol>
+
+        <h2>Types of discontinuity</h2>
+        <ul>
+          <li><strong>Removable:</strong> \(\displaystyle\lim_{x\to a}f(x)\) exists, but \(f(a)\) is missing or different from it.</li>
+          <li><strong>Jump:</strong> both one-sided limits are finite, but they differ.</li>
+          <li><strong>Infinite:</strong> at least one one-sided limit is \(\infty\) or \(-\infty\).</li>
+        </ul>
+
+        <h2>Limits at infinity of rational functions</h2>
+        <p>For \(\dfrac{p(x)}{q(x)}\), where \(p\) has degree \(n\) and \(q\) has degree \(m\), as \(x\to\pm\infty\):</p>
+        <ul>
+          <li>\(n&lt;m\): the limit is \(0\), so \(y=0\) is a horizontal asymptote.</li>
+          <li>\(n=m\): the limit is the ratio of the leading coefficients, and \(y=\) that ratio is a horizontal asymptote.</li>
+          <li>\(n&gt;m\): there is no finite limit, so there is no horizontal asymptote.</li>
+        </ul>
+        <p>In general, \(y=L\) is a horizontal asymptote if \(f(x)\to L\) as \(x\to\infty\) or as \(x\to-\infty\). Check each direction separately.</p>
+
+        <h2>Vertical asymptotes</h2>
+        <p>\(x=a\) is a vertical asymptote if at least one one-sided limit at \(a\) is \(\infty\) or \(-\infty\). For a rational function, cancel common factors first: a zero left in the denominator gives a vertical asymptote.</p>
+
+        <h2>Intermediate Value Theorem</h2>
+        <p>If \(f\) is continuous on the closed interval \([a,b]\) and \(k\) is any number between \(f(a)\) and \(f(b)\), then \(f(c)=k\) for at least one \(c\) in \([a,b]\).</p>
+      </details>
+
+      <details id="sheet-2" class="sheet">
+        <summary>Unit 2: Definition and rules of the derivative</summary>
+
+        <h2>Average rate of change on \([a,b]\)</h2>
+        <p>\(\displaystyle\frac{f(b)-f(a)}{b-a}\)</p>
+
+        <h2>Definition of the derivative</h2>
+        <p>When the limit exists:</p>
+        <ul class="formula-list">
+          <li>\(\displaystyle f'(a)=\lim_{h\to0}\frac{f(a+h)-f(a)}{h}\)</li>
+          <li>\(\displaystyle f'(a)=\lim_{x\to a}\frac{f(x)-f(a)}{x-a}\)</li>
+        </ul>
+
+        <h2>Differentiability and continuity</h2>
+        <p>If \(f\) is differentiable at \(a\), then \(f\) is continuous at \(a\). The reverse is false: \(|x|\) is continuous at \(0\) but not differentiable there.</p>
+        <p>A derivative fails to exist at a discontinuity, a corner, a cusp or a vertical tangent.</p>
+
+        <h2>Basic rules</h2>
+        <p>\(c\) and \(n\) are constants; \(f\) and \(g\) are differentiable.</p>
+        <ul class="formula-list">
+          <li>\(\dfrac{d}{dx}\,c=0\)</li>
+          <li>\(\dfrac{d}{dx}\,x^n=nx^{n-1}\)</li>
+          <li>\((cf)'=cf'\)</li>
+          <li>\((f\pm g)'=f'\pm g'\)</li>
+        </ul>
+
+        <h2>Product and quotient rules</h2>
+        <ul class="formula-list">
+          <li>\((fg)'=f'g+fg'\)</li>
+          <li>\(\left(\dfrac{f}{g}\right)'=\dfrac{f'g-fg'}{g^2}\), where \(g\ne0\)</li>
+        </ul>
+
+        <h2>Derivatives to know</h2>
+        <p>With angles in radians:</p>
+        <ul class="formula-list">
+          <li>\(\dfrac{d}{dx}\sin x=\cos x\)</li>
+          <li>\(\dfrac{d}{dx}\cos x=-\sin x\)</li>
+          <li>\(\dfrac{d}{dx}\tan x=\sec^2x\)</li>
+          <li>\(\dfrac{d}{dx}\cot x=-\csc^2x\)</li>
+          <li>\(\dfrac{d}{dx}\sec x=\sec x\tan x\)</li>
+          <li>\(\dfrac{d}{dx}\csc x=-\csc x\cot x\)</li>
+          <li>\(\dfrac{d}{dx}\,e^x=e^x\)</li>
+          <li>\(\dfrac{d}{dx}\ln x=\dfrac1x\), for \(x&gt;0\)</li>
+          <li>\(\dfrac{d}{dx}\,a^x=a^x\ln a\), for \(a&gt;0\)</li>
+          <li>\(\dfrac{d}{dx}\log_a x=\dfrac{1}{x\ln a}\), for \(x&gt;0\), \(a&gt;0\), \(a\ne1\)</li>
+        </ul>
+
+        <h2>Tangent line at \(x=a\)</h2>
+        <p>If \(f\) is differentiable at \(a\):</p>
+        <p>\(y-f(a)=f'(a)\,(x-a)\)</p>
+      </details>
+
+      <details id="sheet-3" class="sheet">
+        <summary>Unit 3: Composite, implicit and inverse functions</summary>
+
+        <h2>Chain rule</h2>
+        <p>If \(g\) is differentiable at \(x\) and \(f\) is differentiable at \(g(x)\):</p>
+        <ul class="formula-list">
+          <li>\(\dfrac{d}{dx}\,f(g(x))=f'(g(x))\cdot g'(x)\)</li>
+          <li>If \(y=f(u)\) and \(u=g(x)\): \(\dfrac{dy}{dx}=\dfrac{dy}{du}\cdot\dfrac{du}{dx}\)</li>
+        </ul>
+
+        <h2>Implicit differentiation</h2>
+        <ol>
+          <li>Differentiate both sides with respect to \(x\).</li>
+          <li>Treat \(y\) as a function of \(x\): every derivative of a \(y\) term gets a factor \(\dfrac{dy}{dx}\).</li>
+          <li>Collect the \(\dfrac{dy}{dx}\) terms on one side.</li>
+          <li>Factor and solve for \(\dfrac{dy}{dx}\), where its coefficient is not \(0\).</li>
+        </ol>
+
+        <h2>Derivative of an inverse function</h2>
+        <p>If \(g=f^{-1}\), \(f\) is differentiable at \(g(x)\), and \(f'(g(x))\ne0\):</p>
+        <p>\(g'(x)=\dfrac{1}{f'(g(x))}\)</p>
+        <p>So if \(f(a)=b\) and \(f'(a)\ne0\), then \(g'(b)=\dfrac{1}{f'(a)}\).</p>
+
+        <h2>Inverse trigonometric functions</h2>
+        <ul class="formula-list">
+          <li>\(\dfrac{d}{dx}\arcsin x=\dfrac{1}{\sqrt{1-x^2}}\), for \(|x|&lt;1\)</li>
+          <li>\(\dfrac{d}{dx}\arccos x=-\dfrac{1}{\sqrt{1-x^2}}\), for \(|x|&lt;1\)</li>
+          <li>\(\dfrac{d}{dx}\arctan x=\dfrac{1}{1+x^2}\)</li>
+        </ul>
+        <p class="hint">Less common:</p>
+        <ul class="formula-list">
+          <li>\(\dfrac{d}{dx}\,\text{arccot}\,x=-\dfrac{1}{1+x^2}\)</li>
+          <li>\(\dfrac{d}{dx}\,\text{arcsec}\,x=\dfrac{1}{|x|\sqrt{x^2-1}}\), for \(|x|&gt;1\)</li>
+          <li>\(\dfrac{d}{dx}\,\text{arccsc}\,x=-\dfrac{1}{|x|\sqrt{x^2-1}}\), for \(|x|&gt;1\)</li>
+        </ul>
+
+        <h2>Higher-order derivatives</h2>
+        <ul class="formula-list">
+          <li>Second: \(f''(x)\), \(y''\), \(\dfrac{d^2y}{dx^2}\)</li>
+          <li>Third: \(f'''(x)\), \(y'''\), \(\dfrac{d^3y}{dx^3}\)</li>
+          <li>\(n\)th: \(f^{(n)}(x)\), \(y^{(n)}\), \(\dfrac{d^ny}{dx^n}\)</li>
+        </ul>
+      </details>
+
+      <details id="sheet-4" class="sheet">
+        <summary>Unit 4: Applications of the derivative</summary>
+
+        <h2>The derivative as a rate</h2>
+        <p>\(f'(a)\) is the instantaneous rate of change of \(f\) with respect to \(x\) at \(x=a\). Its units are the units of \(f\) per unit of \(x\).</p>
+
+        <h2>Straight-line motion</h2>
+        <p>For position \(x(t)\):</p>
+        <ul class="formula-list">
+          <li>Velocity: \(v(t)=x'(t)\)</li>
+          <li>Acceleration: \(a(t)=v'(t)=x''(t)\)</li>
+          <li>Speed: \(|v(t)|\)</li>
+          <li>Average velocity on \([t_1,t_2]\): \(\dfrac{x(t_2)-x(t_1)}{t_2-t_1}\)</li>
+        </ul>
+        <ul>
+          <li>The particle moves in the positive direction when \(v&gt;0\), in the negative direction when \(v&lt;0\), and is at rest when \(v=0\).</li>
+          <li>It <strong>speeds up</strong> when \(v\) and \(a\) have the same sign, and <strong>slows down</strong> when their signs are opposite.</li>
+          <li>It <strong>changes direction</strong> where \(v\) changes sign. \(v=0\) alone is not enough.</li>
+        </ul>
+
+        <h2>Related rates</h2>
+        <ol>
+          <li>Name the quantities, and note which rates are known and which is wanted.</li>
+          <li>Write an equation that connects the quantities.</li>
+          <li>Differentiate both sides with respect to time.</li>
+          <li>Only then put in the values at that instant. A changing quantity must not be replaced by a number before differentiating.</li>
+          <li>Solve, and give units. A negative rate means the quantity is decreasing.</li>
+        </ol>
+
+        <h2>Linear approximation</h2>
+        <p>If \(f\) is differentiable at \(a\), then for \(x\) near \(a\), \(f(x)\approx L(x)\), where</p>
+        <p>\(L(x)=f(a)+f'(a)\,(x-a)\)</p>
+        <ul>
+          <li>\(f''&gt;0\) between \(a\) and \(x\) (concave up): \(L(x)\) is an <strong>underestimate</strong>.</li>
+          <li>\(f''&lt;0\) between \(a\) and \(x\) (concave down): \(L(x)\) is an <strong>overestimate</strong>.</li>
+        </ul>
+
+        <h2>L'Hôpital's rule</h2>
+        <p>Suppose \(\dfrac{f(x)}{g(x)}\) has the form \(\dfrac00\) or \(\dfrac{\infty}{\infty}\) as \(x\to a\) (where \(a\) may be \(\pm\infty\)), \(f\) and \(g\) are differentiable near \(a\), and \(g'(x)\ne0\) near \(a\) (except possibly at \(a\)). Then</p>
+        <p>\(\displaystyle\lim_{x\to a}\frac{f(x)}{g(x)}=\lim_{x\to a}\frac{f'(x)}{g'(x)}\)</p>
+        <p>provided the right-hand limit exists or is \(\pm\infty\).</p>
+        <ul>
+          <li>Differentiate the top and the bottom separately. This is not the quotient rule.</li>
+          <li>Check the form again before applying the rule a second time.</li>
+          <li>In a written answer, show the limit of \(f\) and the limit of \(g\) separately to justify the form.</li>
+        </ul>
+      </details>
     </section>
 
     <section id="play" class="screen" hidden>
