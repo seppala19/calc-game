@@ -40,12 +40,12 @@ Limits from graphs and tables, algebraic limits, squeeze theorem and trig limits
 Average and instantaneous rates of change, definition of the derivative, differentiability and continuity, power rule, derivatives of sin, cos, e^x and ln x, product and quotient rules, derivatives of tan, cot, sec and csc, tangent lines.
 
 **Unit 3: Differentiation, Composite, Implicit and Inverse Functions**
-Chain rule, implicit differentiation, derivatives of inverse functions, derivatives of inverse trig functions, choosing and combining rules, higher-order derivatives.
+Chain rule, implicit differentiation, derivatives of inverse functions, derivatives of inverse trig functions, choosing and combining rules, higher-order derivatives, and long questions that combine several rules.
 
 **Unit 4: Contextual Applications of Differentiation**
 The meaning of the derivative in context, straight-line motion, rates of change in other contexts, related rates, local linearity and linear approximation, L'Hôpital's rule.
 
-There are 580 questions: 20 per subtopic in Units 1 and 2 (4 for each level), 40 per subtopic in Unit 3 (8 for each level), and 10 per subtopic in Unit 4 (2 for each level). They are original practice problems in the style of the AP exam, not College Board material. The answer key was checked by solving each question independently and confirming that exactly one choice is correct.
+There are 600 questions: 20 per subtopic in Units 1 and 2 (4 for each level), 40 per subtopic in Unit 3 (8 for each level), 20 long questions in Unit 3 (levels 3 to 5), and 10 per subtopic in Unit 4 (2 for each level). They are original practice problems in the style of the AP exam, not College Board material. The answer key was checked by solving each question independently and confirming that exactly one choice is correct.
 
 ## Files
 
