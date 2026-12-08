@@ -2,12 +2,13 @@
   "name": "Calc Streak",
   "short_name": "Calc Streak",
   "description": "A streak game for AP Calculus AB/BC, Units 1 to 3.",
+  "id": "/calc-game/",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
   "background_color": "#0e1116",
-  "theme_color": "#2456c8",
+  "theme_color": "#0e1116",
   "icons": [
     { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
     { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
