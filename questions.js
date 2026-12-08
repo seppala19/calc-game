@@ -4488,8 +4488,8 @@ window.QUESTIONS = [
     subtopic: 'u4-motion',
     level: 1,
     stem: tex`A particle moves along the \(x\)-axis with position \(x(t)=t^3-4t+1\) meters at time \(t\) seconds. What is its velocity at \(t=2\)?`,
-    correct: tex`\(8\) m/s`,
-    wrong: [tex`\(1\) m/s`, tex`\(9\) m/s`, tex`\(12\) m/s`],
+    correct: tex`\(8\ \text{m/s}\)`,
+    wrong: [tex`\(1\ \text{m/s}\)`, tex`\(9\ \text{m/s}\)`, tex`\(12\ \text{m/s}\)`],
     explanation: tex`Velocity is the derivative of position: \(v(t)=3t^2-4\), so \(v(2)=8\). The value \(1\) is the position \(x(2)\), and \(12\) is the acceleration at \(t=2\).`,
   },
   {
@@ -4527,7 +4527,7 @@ window.QUESTIONS = [
     level: 2,
     stem: tex`A particle moves along the \(x\)-axis with position \(x(t)=t^3-6t^2+9t\) for \(t\ge0\). At what times is the particle at rest?`,
     correct: tex`\(t=1\) and \(t=3\)`,
-    wrong: [tex`\(t=0\) and \(t=3\)`, tex`\(t=0\) and \(t=4\)`, tex`\(t=2\) only`],
+    wrong: [tex`\(t=0\) and \(t=3\)`, tex`\(t=1\) only`, tex`\(t=2\) only`],
     explanation: tex`At rest means \(v(t)=0\). Here \(v(t)=3t^2-12t+9=3(t-1)(t-3)\). Solving \(x(t)=0\) finds when the particle is at the origin, and \(a(t)=0\) gives \(t=2\).`,
   },
 
@@ -4539,8 +4539,8 @@ window.QUESTIONS = [
     figure: {
       type: 'table',
       rows: [
-        [tex`\(t\) (seconds)`, 0, 2, 5, 9],
-        [tex`\(v(t)\) (m/s)`, 4, 7, -2, 6],
+        [tex`\(t\ (\text{s})\)`, 0, 2, 5, 9],
+        [tex`\(v(t)\ (\text{m/s})\)`, 4, 7, -2, 6],
       ],
     },
     stem: tex`Selected values of a particle's velocity \(v(t)\) are given. Which is the best estimate of its acceleration at \(t=3.5\)?`,
@@ -4580,7 +4580,7 @@ window.QUESTIONS = [
     correct: tex`\(0<t<2\) and \(4<t<5\)`,
     wrong: [
       tex`\(0<t<2\) and \(7<t<8\)`,
-      tex`\(2<t<4\) and \(4<t<5\)`,
+      tex`\(2<t<5\)`,
       tex`\(2<t<4\) and \(7<t<8\)`,
     ],
     explanation: tex`Speed is \(|v(t)|\), so it increases where the graph moves away from the \(t\)-axis. On \(7<t<8\) the velocity increases but the speed decreases, because the velocity is negative.`,
@@ -4605,7 +4605,7 @@ window.QUESTIONS = [
     wrong: [
       tex`\(1<t<2\) and \(t>3\)`,
       tex`\(1<t<2\) and \(2<t<3\)`,
-      tex`\(2<t<3\) and \(t>3\)`,
+      tex`\(t>2\)`,
     ],
     explanation: tex`\(v(t)=\dfrac{2t-4}{t^2-4t+5}\) changes sign at \(t=2\), and \(a(t)=\dfrac{-2(t-1)(t-3)}{\left(t^2-4t+5\right)^2}\) is positive only for \(1<t<3\). The particle speeds up where the two signs match.`,
   },
