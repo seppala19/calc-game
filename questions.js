@@ -37,6 +37,7 @@ window.SUBTOPICS = [
   { id: 'u3-inverse-trig', unit: 3, name: 'Derivatives of inverse trig functions' },
   { id: 'u3-combined', unit: 3, name: 'Choosing and combining rules' },
   { id: 'u3-higher', unit: 3, name: 'Higher-order derivatives' },
+  { id: 'u4-motion', unit: 4, name: 'Straight-line motion' },
 ];
 
 window.QUESTIONS = [
@@ -4477,5 +4478,153 @@ window.QUESTIONS = [
     correct: tex`\(\dfrac{2y}{x^2}\)`,
     wrong: [tex`\(\dfrac{y}{x^2}\)`, tex`\(-\dfrac{y}{x^2}\)`, tex`\(-\dfrac{2y}{x^2}\)`],
     explanation: tex`Differentiate \(xy=1\): \(y+xy'=0\), so \(y'=-\dfrac yx\). Differentiate again: \(y'+y'+xy''=0\), so \(y''=-\dfrac{2y'}{x}=\dfrac{2y}{x^2}\). Check with \(y=\dfrac1x\): \(y''=\dfrac{2}{x^3}\), which agrees.`,
+  },
+
+  // ===== Unit 4: Straight-line motion =====
+
+  // --- Level 1 ---
+  {
+    id: 'mot-1a',
+    subtopic: 'u4-motion',
+    level: 1,
+    stem: tex`A particle moves along the \(x\)-axis with position \(x(t)=t^3-4t+1\) meters at time \(t\) seconds. What is its velocity at \(t=2\)?`,
+    correct: tex`\(8\) m/s`,
+    wrong: [tex`\(1\) m/s`, tex`\(9\) m/s`, tex`\(12\) m/s`],
+    explanation: tex`Velocity is the derivative of position: \(v(t)=3t^2-4\), so \(v(2)=8\). The value \(1\) is the position \(x(2)\), and \(12\) is the acceleration at \(t=2\).`,
+  },
+  {
+    id: 'mot-1b',
+    subtopic: 'u4-motion',
+    level: 1,
+    stem: tex`A particle's velocity is \(v(t)=6t-t^2\) meters per second at time \(t\) seconds. What is its acceleration at \(t=1\)?`,
+    correct: tex`\(4\ \text{m/s}^2\)`,
+    wrong: [tex`\(4\ \text{m/s}\)`, tex`\(5\ \text{m/s}^2\)`, tex`\(8\ \text{m/s}^2\)`],
+    explanation: tex`Acceleration is the derivative of velocity: \(a(t)=6-2t\), so \(a(1)=4\). Its units are meters per second, per second. The value \(5\) is the velocity \(v(1)\).`,
+  },
+
+  // --- Level 2 ---
+  {
+    id: 'mot-2a',
+    subtopic: 'u4-motion',
+    level: 2,
+    figure: {
+      type: 'graph',
+      label: 'Graph of the velocity v of a particle, for t from 0 to 8',
+      xLabel: 't',
+      yLabel: 'v(t)',
+      x: [0, 8],
+      y: [-3, 3],
+      pieces: [[[0, 2], [4, -2], [8, 2]]],
+    },
+    stem: tex`The graph shows the velocity \(v(t)\) of a particle moving along the \(x\)-axis. On which interval is the particle moving to the left?`,
+    correct: tex`\(2<t<6\)`,
+    wrong: [tex`\(0<t<4\)`, tex`\(4<t<8\)`, tex`\(2<t<4\)`],
+    explanation: tex`The particle moves left when its velocity is negative, which is where the graph is below the \(t\)-axis. On \(0<t<4\) the velocity is decreasing, but it is still positive until \(t=2\).`,
+  },
+  {
+    id: 'mot-2b',
+    subtopic: 'u4-motion',
+    level: 2,
+    stem: tex`A particle moves along the \(x\)-axis with position \(x(t)=t^3-6t^2+9t\) for \(t\ge0\). At what times is the particle at rest?`,
+    correct: tex`\(t=1\) and \(t=3\)`,
+    wrong: [tex`\(t=0\) and \(t=3\)`, tex`\(t=0\) and \(t=4\)`, tex`\(t=2\) only`],
+    explanation: tex`At rest means \(v(t)=0\). Here \(v(t)=3t^2-12t+9=3(t-1)(t-3)\). Solving \(x(t)=0\) finds when the particle is at the origin, and \(a(t)=0\) gives \(t=2\).`,
+  },
+
+  // --- Level 3 ---
+  {
+    id: 'mot-3a',
+    subtopic: 'u4-motion',
+    level: 3,
+    figure: {
+      type: 'table',
+      rows: [
+        [tex`\(t\) (seconds)`, 0, 2, 5, 9],
+        [tex`\(v(t)\) (m/s)`, 4, 7, -2, 6],
+      ],
+    },
+    stem: tex`Selected values of a particle's velocity \(v(t)\) are given. Which is the best estimate of its acceleration at \(t=3.5\)?`,
+    correct: tex`\(-3\ \text{m/s}^2\)`,
+    wrong: [tex`\(3\ \text{m/s}^2\)`, tex`\(-9\ \text{m/s}^2\)`, tex`\(2.5\ \text{m/s}^2\)`],
+    explanation: tex`Use the average rate of change of \(v\) on the interval around \(3.5\): \(\dfrac{v(5)-v(2)}{5-2}=\dfrac{-2-7}{3}=-3\). Averaging the two velocities gives \(2.5\), which is a velocity, not an acceleration.`,
+  },
+  {
+    id: 'mot-3b',
+    subtopic: 'u4-motion',
+    level: 3,
+    stem: tex`A particle moves along the \(x\)-axis with position \(x(t)=\dfrac{t^3}{3}-3t^2+5t\). At \(t=2\), is the particle speeding up or slowing down?`,
+    correct: tex`Speeding up, since \(v(2)<0\) and \(a(2)<0\)`,
+    wrong: [
+      tex`Slowing down, since \(v(2)<0\) and \(a(2)<0\)`,
+      tex`Slowing down, since \(v(2)>0\) and \(a(2)<0\)`,
+      tex`Speeding up, since \(v(2)>0\) and \(a(2)>0\)`,
+    ],
+    explanation: tex`\(v(t)=t^2-6t+5\) gives \(v(2)=-3\), and \(a(t)=2t-6\) gives \(a(2)=-2\). Velocity and acceleration have the same sign, so the speed is increasing. A negative acceleration alone does not mean slowing down.`,
+  },
+
+  // --- Level 4 ---
+  {
+    id: 'mot-4a',
+    subtopic: 'u4-motion',
+    level: 4,
+    figure: {
+      type: 'graph',
+      label: 'Graph of the velocity v of a particle, made of line segments, for t from 0 to 8',
+      xLabel: 't',
+      yLabel: 'v(t)',
+      x: [0, 8],
+      y: [-3, 3],
+      pieces: [[[0, 0], [2, 3], [4, 0], [5, -2], [7, -2], [8, 0]]],
+    },
+    stem: tex`The graph shows the velocity \(v(t)\) of a particle moving along a line. On which intervals is the speed of the particle increasing?`,
+    correct: tex`\(0<t<2\) and \(4<t<5\)`,
+    wrong: [
+      tex`\(0<t<2\) and \(7<t<8\)`,
+      tex`\(2<t<4\) and \(4<t<5\)`,
+      tex`\(2<t<4\) and \(7<t<8\)`,
+    ],
+    explanation: tex`Speed is \(|v(t)|\), so it increases where the graph moves away from the \(t\)-axis. On \(7<t<8\) the velocity increases but the speed decreases, because the velocity is negative.`,
+  },
+  {
+    id: 'mot-4b',
+    subtopic: 'u4-motion',
+    level: 4,
+    stem: tex`A particle moves along a line with velocity \(v(t)=(t-1)(t-4)^2\) for \(t\ge0\). At what times does the particle change direction?`,
+    correct: tex`\(t=1\) only`,
+    wrong: [tex`\(t=4\) only`, tex`\(t=1\) and \(t=4\)`, tex`\(t=2\) and \(t=4\)`],
+    explanation: tex`The direction changes only where \(v\) changes sign. At \(t=4\) the velocity is \(0\), but the squared factor keeps it positive on both sides. The times \(t=2\) and \(t=4\) are where the acceleration is \(0\).`,
+  },
+
+  // --- Level 5 ---
+  {
+    id: 'mot-5a',
+    subtopic: 'u4-motion',
+    level: 5,
+    stem: tex`A particle moves along the \(x\)-axis with position \(x(t)=\ln\left(t^2-4t+5\right)\) for \(t\ge0\). On which intervals is the particle speeding up?`,
+    correct: tex`\(0<t<1\) and \(2<t<3\)`,
+    wrong: [
+      tex`\(1<t<2\) and \(t>3\)`,
+      tex`\(1<t<2\) and \(2<t<3\)`,
+      tex`\(2<t<3\) and \(t>3\)`,
+    ],
+    explanation: tex`\(v(t)=\dfrac{2t-4}{t^2-4t+5}\) changes sign at \(t=2\), and \(a(t)=\dfrac{-2(t-1)(t-3)}{\left(t^2-4t+5\right)^2}\) is positive only for \(1<t<3\). The particle speeds up where the two signs match.`,
+  },
+  {
+    id: 'mot-5b',
+    subtopic: 'u4-motion',
+    level: 5,
+    figure: {
+      type: 'graph',
+      label: 'Graph of the position x of a particle: a smooth wave that starts at its highest point, for t from 0 to 8',
+      xLabel: 't',
+      yLabel: 'x(t)',
+      x: [0, 8],
+      y: [-3, 3],
+      curve: { fn: (t) => 3 * Math.cos((Math.PI * t) / 4), from: 0, to: 8 },
+    },
+    stem: tex`The graph shows the position \(x(t)\) of a particle moving along the \(x\)-axis. At which time is the velocity negative while the speed is increasing?`,
+    correct: tex`\(t=1\)`,
+    wrong: [tex`\(t=3\)`, tex`\(t=5\)`, tex`\(t=7\)`],
+    explanation: tex`Negative velocity means the graph of \(x\) is falling. Speed increases when the acceleration is also negative, so the graph must be concave down. At \(t=3\) the graph is falling but concave up, so the particle is slowing down.`,
   },
 ];

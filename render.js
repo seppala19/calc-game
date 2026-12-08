@@ -45,8 +45,9 @@
     svg('line', { class: 'axis', x1: px(x0), y1: py(0), x2: px(x1), y2: py(0) }, root);
     svg('line', { class: 'axis', x1: px(0), y1: py(y0), x2: px(0), y2: py(y1) }, root);
     svg('text', { x: px(0) - 7, y: py(0) + 16, 'text-anchor': 'end' }, root).textContent = 'O';
-    svg('text', { x: px(x1) + 8, y: py(0) + 4 }, root).textContent = 'x';
-    svg('text', { x: px(0), y: py(y1) - 8, 'text-anchor': 'middle' }, root).textContent = 'y';
+    // Axis names are x and y unless the figure gives others, such as t and v(t).
+    svg('text', { x: px(x1) + 8, y: py(0) + 4 }, root).textContent = spec.xLabel || 'x';
+    svg('text', { x: px(0), y: py(y1) - 8, 'text-anchor': 'middle' }, root).textContent = spec.yLabel || 'y';
 
     const sample = ({ fn, from, to }) => {
       const steps = 120;
