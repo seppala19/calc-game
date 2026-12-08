@@ -585,11 +585,17 @@
 
   // Saves the game on the device so it also opens without a connection. A waiting
   // update is switched in only as the page starts, and nothing is ever reloaded.
+  // The one-second pause matters: sent while the page is still loading, the switch
+  // stalls until the old service worker goes idle, about half a minute later.
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
       navigator.serviceWorker
         .register('sw.js', { updateViaCache: 'none' })
-        .then((registration) => registration.waiting?.postMessage('activate'))
+        .then((registration) => {
+          // Only a version that was already waiting when the page opened.
+          const { waiting } = registration;
+          if (waiting) setTimeout(() => waiting.postMessage('activate'), 1000);
+        })
         .catch(() => {});
     });
   }
