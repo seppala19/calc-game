@@ -581,8 +581,16 @@
   history.replaceState({ depth: (history.state && history.state.depth) || 0 }, '');
   show(routeFromHash());
 
-  // Saves the game on the device so it also opens without a connection.
+  $('app-version').textContent = `v${window.APP_VERSION}`;
+
+  // Saves the game on the device so it also opens without a connection. A waiting
+  // update is switched in only as the page starts, and nothing is ever reloaded.
   if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+    window.addEventListener('load', () => {
+      navigator.serviceWorker
+        .register('sw.js', { updateViaCache: 'none' })
+        .then((registration) => registration.waiting?.postMessage('activate'))
+        .catch(() => {});
+    });
   }
 })();

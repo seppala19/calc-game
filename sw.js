@@ -1,33 +1,47 @@
-// Service worker: keeps a copy of every file on the device so the game opens and
-// plays without a connection.
-//   - The game's own files: the network is tried first, so a new version shows up
-//     as soon as the device is online. The saved copy is used when it is not.
-//   - Libraries and fonts under vendor/ never change, so the saved copy is used.
-const CACHE = 'sevdasi-v1';
+// BUMP THE VERSION ON EVERY DEPLOY:  .\bump-version.ps1 1.2.1
+// Without a new version number, installed copies keep their old files.
+//
+// Service worker: keeps a copy of the game on the device so it opens and plays
+// without a connection.
+//   - Each version has its own cache, filled completely at install and never
+//     changed afterwards, so the saved files always belong together.
+//   - Pages: the network is tried first, so a new version shows up as soon as the
+//     device is online. The saved page is used when it is not.
+//   - Everything else (CSS, JS, KaTeX, fonts, icons): the saved copy is used.
+//   - A new version waits until the game is next opened. It never reloads a page.
+importScripts('version.js');
 
-const FILES = [
-  './',
-  'index.html',
-  'review.html',
+const PREFIX = 'calc-streak-';
+const CACHE = `${PREFIX}v${self.APP_VERSION}`;
+
+const PAGES = ['./', 'index.html', 'review.html', 'privacy.html'];
+
+// The pages link to these with ?v=VERSION, so a new page never gets an old file.
+const VERSIONED = [
   'style.css',
-  'app.js',
-  'scratchpad.js',
+  'version.js',
   'questions.js',
   'render.js',
+  'scratchpad.js',
+  'app.js',
   'review.js',
+  'vendor/fonts/wght.css',
+  'vendor/katex/katex.min.css',
+  'vendor/katex/katex.min.js',
+  'vendor/katex/contrib/auto-render.min.js',
+].map((file) => `${file}?v=${self.APP_VERSION}`);
+
+const OTHERS = [
   'manifest.webmanifest',
   'favicon.png',
   'icon-192.png',
   'icon-512.png',
+  'icon-maskable-512.png',
   'apple-touch-icon.png',
   'vendor/fonts/plus-jakarta-sans-cyrillic-ext-wght-normal.woff2',
   'vendor/fonts/plus-jakarta-sans-latin-ext-wght-normal.woff2',
   'vendor/fonts/plus-jakarta-sans-latin-wght-normal.woff2',
   'vendor/fonts/plus-jakarta-sans-vietnamese-wght-normal.woff2',
-  'vendor/fonts/wght.css',
-  'vendor/katex/katex.min.css',
-  'vendor/katex/katex.min.js',
-  'vendor/katex/contrib/auto-render.min.js',
   'vendor/katex/fonts/KaTeX_AMS-Regular.woff2',
   'vendor/katex/fonts/KaTeX_Caligraphic-Bold.woff2',
   'vendor/katex/fonts/KaTeX_Caligraphic-Regular.woff2',
@@ -51,46 +65,43 @@ const FILES = [
 ];
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches
-      .open(CACHE)
-      .then((cache) => cache.addAll(FILES.map((file) => new Request(file, { cache: 'reload' })))),
-  );
-  self.skipWaiting();
+  // 'reload' skips the browser's HTTP cache, so the new cache gets the new files.
+  const requests = [...PAGES, ...VERSIONED, ...OTHERS].map((file) => new Request(file, { cache: 'reload' }));
+  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(requests)));
+});
+
+// The page sends this as it starts up, when a newer version is already waiting.
+self.addEventListener('message', (event) => {
+  if (event.data === 'activate') self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {
+  // Only this game's old caches are deleted. Other sites on the same domain share
+  // the cache storage. 'sevdasi-' is the name this game used before.
+  const old = (name) => name !== CACHE && (name.startsWith(PREFIX) || name.startsWith('sevdasi-'));
   event.waitUntil(
     caches
       .keys()
-      .then((names) => Promise.all(names.filter((name) => name !== CACHE).map((name) => caches.delete(name))))
+      .then((names) => Promise.all(names.filter(old).map((name) => caches.delete(name))))
       .then(() => self.clients.claim()),
   );
 });
 
 self.addEventListener('fetch', (event) => {
   const request = event.request;
-  const url = new URL(request.url);
-  if (request.method !== 'GET' || url.origin !== self.location.origin) return;
+  if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) return;
+  const saved = (options) => caches.open(CACHE).then((cache) => cache.match(request, options));
 
-  if (url.pathname.includes('/vendor/')) {
-    event.respondWith(caches.match(request).then((saved) => saved || fetch(request)));
+  if (request.mode === 'navigate') {
+    event.respondWith(
+      fetch(request, { cache: 'no-cache' }).catch(() =>
+        saved({ ignoreSearch: true }).then(
+          (page) => page || caches.open(CACHE).then((cache) => cache.match('index.html')),
+        ),
+      ),
+    );
     return;
   }
 
-  event.respondWith(
-    fetch(request, { cache: 'no-cache' })
-      .then((response) => {
-        if (response.ok) {
-          const copy = response.clone();
-          caches.open(CACHE).then((cache) => cache.put(request, copy));
-        }
-        return response;
-      })
-      .catch(() =>
-        caches.match(request, { ignoreSearch: true }).then(
-          (saved) => saved || (request.mode === 'navigate' ? caches.match('index.html') : Response.error()),
-        ),
-      ),
-  );
+  event.respondWith(saved().then((file) => file || fetch(request)));
 });
