@@ -37,7 +37,12 @@ window.SUBTOPICS = [
   { id: 'u3-inverse-trig', unit: 3, name: 'Derivatives of inverse trig functions' },
   { id: 'u3-combined', unit: 3, name: 'Choosing and combining rules' },
   { id: 'u3-higher', unit: 3, name: 'Higher-order derivatives' },
+  { id: 'u4-context', unit: 4, name: 'Meaning of the derivative in context' },
   { id: 'u4-motion', unit: 4, name: 'Straight-line motion' },
+  { id: 'u4-applied-rates', unit: 4, name: 'Rates of change in other contexts' },
+  { id: 'u4-related-rates', unit: 4, name: 'Related rates' },
+  { id: 'u4-linearization', unit: 4, name: 'Local linearity and approximation' },
+  { id: 'u4-lhopital', unit: 4, name: "L'Hôpital's rule" },
 ];
 
 window.QUESTIONS = [
@@ -4626,5 +4631,592 @@ window.QUESTIONS = [
     correct: tex`\(t=1\)`,
     wrong: [tex`\(t=3\)`, tex`\(t=5\)`, tex`\(t=7\)`],
     explanation: tex`Negative velocity means the graph of \(x\) is falling. Speed increases when the acceleration is also negative, so the graph must be concave down. At \(t=3\) the graph is falling but concave up, so the particle is slowing down.`,
+  },
+
+  // ===== Unit 4: Meaning of the derivative in context =====
+
+  // --- Level 1 ---
+  {
+    id: 'ctx-1a',
+    subtopic: 'u4-context',
+    level: 1,
+    stem: tex`The function \(C(x)\) gives the cost, in dollars, of producing \(x\) chairs. What are the units of \(C'(x)\)?`,
+    correct: 'dollars per chair',
+    wrong: ['chairs per dollar', 'dollars', 'dollars per chair per chair'],
+    explanation: tex`The units of a derivative are the units of the output divided by the units of the input: dollars divided by chairs.`,
+  },
+  {
+    id: 'ctx-1b',
+    subtopic: 'u4-context',
+    level: 1,
+    stem: tex`The height of a tree, in feet, \(t\) years after planting is \(h(t)\). What does \(h'(5)=2\) mean?`,
+    correct: 'Five years after planting, the tree is growing at 2 feet per year.',
+    wrong: [
+      'Five years after planting, the tree has a height of exactly 2 feet.',
+      'Two years after planting, the tree is growing at 5 feet per year.',
+      'Over the first five years, the tree grows an average of 2 feet per year.',
+    ],
+    explanation: tex`\(h'(5)\) is the rate of change of height at the instant \(t=5\). A height of \(2\) feet would be \(h(5)=2\), and an average over five years uses \(\dfrac{h(5)-h(0)}{5}\).`,
+  },
+
+  // --- Level 2 ---
+  {
+    id: 'ctx-2a',
+    subtopic: 'u4-context',
+    level: 2,
+    stem: tex`\(N(p)\) is the number of tickets sold when the price is \(p\) dollars, and \(N'(20)=-35\). Which is the best interpretation?`,
+    correct: 'At a price of 20 dollars, sales fall by about 35 tickets per dollar of price increase.',
+    wrong: [
+      'At a price of 20 dollars, sales fall by about 35 tickets for each day that passes.',
+      'At a price of 35 dollars, sales fall by about 20 tickets per dollar of price increase.',
+      'When 20 tickets are sold, the price falls by about 35 dollars for each extra ticket.',
+    ],
+    explanation: tex`The input of \(N\) is price, not time, so \(N'(20)\) is the change in tickets for each extra dollar when the price is \(20\) dollars.`,
+  },
+  {
+    id: 'ctx-2b',
+    subtopic: 'u4-context',
+    level: 2,
+    stem: tex`\(W(t)\) is the weight of a puppy, in pounds, \(t\) months after birth. What are the units of \(W''(t)\)?`,
+    correct: tex`\(\text{lb/month}^2\)`,
+    wrong: [tex`\(\text{lb/month}\)`, tex`\(\text{month/lb}\)`, tex`\(\text{lb}^2/\text{month}\)`],
+    explanation: tex`\(W'\) is measured in pounds per month. \(W''\) is the rate of change of \(W'\), so it is pounds per month, per month.`,
+  },
+
+  // --- Level 3 ---
+  {
+    id: 'ctx-3a',
+    subtopic: 'u4-context',
+    level: 3,
+    stem: tex`\(C(x)\) is the cost, in dollars, of producing \(x\) lamps. What does \(\dfrac{C(120)-C(100)}{20}=7\) say?`,
+    correct: 'Going from 100 to 120 lamps, cost rises by an average of 7 dollars per lamp.',
+    wrong: [
+      'When exactly 100 lamps have been made, cost is rising at 7 dollars per lamp.',
+      'Going from 100 to 120 lamps, the total cost rises by 7 dollars altogether.',
+      'When 120 lamps are made, the average cost of all of them is 7 dollars per lamp.',
+    ],
+    explanation: tex`The quotient is an average rate of change over \([100,120]\). The total increase is \(20\cdot7=140\) dollars, and an instantaneous rate would be \(C'(100)\).`,
+  },
+  {
+    id: 'ctx-3b',
+    subtopic: 'u4-context',
+    level: 3,
+    stem: tex`\(D(t)\) is the depth of snow, in centimeters, \(t\) hours into a storm. If \(D'(4)>0\) and \(D''(4)<0\), which describes the snow at \(t=4\)?`,
+    correct: 'It is getting deeper, and the rate of increase is slowing.',
+    wrong: [
+      'It is getting deeper, and the rate of increase is growing.',
+      'It is getting shallower, and the rate of decrease is slowing.',
+      'It is getting shallower, and the rate of decrease is growing.',
+    ],
+    explanation: tex`\(D'(4)>0\) means the depth is increasing. \(D''(4)<0\) means that rate of increase is going down. It does not mean the snow is getting shallower.`,
+  },
+
+  // --- Level 4 ---
+  {
+    id: 'ctx-4a',
+    subtopic: 'u4-context',
+    level: 4,
+    stem: tex`Water flows into a tank at a rate of \(R(t)\) liters per minute, where \(t\) is in minutes. What does \(R'(12)=-4\) mean?`,
+    correct: 'At 12 minutes, the inflow rate is falling by 4 liters per minute each minute.',
+    wrong: [
+      'At 12 minutes, the amount of water in the tank is falling by 4 liters each minute.',
+      'At 12 minutes, water is flowing out of the tank at a rate of 4 liters per minute.',
+      'At 12 minutes, the inflow rate is 4 liters per minute less than it was at the start.',
+    ],
+    explanation: tex`\(R\) is already a rate, so \(R'\) is the rate of change of that rate. Water can still be entering the tank while the inflow slows down.`,
+  },
+  {
+    id: 'ctx-4b',
+    subtopic: 'u4-context',
+    level: 4,
+    stem: tex`\(f(t)\) is the temperature of an oven, in degrees, after \(t\) minutes. The function is increasing, \(g\) is its inverse, and \(g'(300)=0.2\). What does this mean?`,
+    correct: 'At 300 degrees, warming one more degree takes about 0.2 minute.',
+    wrong: [
+      'At 300 degrees, the oven is warming at about 0.2 degree per minute.',
+      'At 300 minutes, the oven is warming at about 0.2 degree per minute.',
+      'The oven needs about 0.2 minute to warm from the start to 300 degrees.',
+    ],
+    explanation: tex`The inverse takes a temperature and returns a time, so \(g'\) is measured in minutes per degree. The warming rate at that moment is the reciprocal, about \(5\) degrees per minute.`,
+  },
+
+  // --- Level 5 ---
+  {
+    id: 'ctx-5a',
+    subtopic: 'u4-context',
+    level: 5,
+    stem: tex`A factory has made \(q(t)\) units \(t\) hours into a shift, and its cost in dollars is \(C(q(t))\). If \(q(3)=200\), \(q'(3)=50\), \(C'(3)=9\) and \(C'(200)=4\), how fast is the cost rising at \(t=3\)?`,
+    correct: tex`\(200\ \text{dollars/h}\)`,
+    wrong: [tex`\(450\ \text{dollars/h}\)`, tex`\(54\ \text{dollars/h}\)`, tex`\(200\ \text{dollars/unit}\)`],
+    explanation: tex`By the chain rule, the rate is \(C'(q(3))\cdot q'(3)=C'(200)\cdot50=200\). Using \(C'(3)\) evaluates the cost rate at the wrong input.`,
+  },
+  {
+    id: 'ctx-5b',
+    subtopic: 'u4-context',
+    level: 5,
+    stem: tex`\(M(t)\) is the mass of a bacteria culture, in grams, after \(t\) hours. Which statement matches \(\dfrac{M'(2)}{M(2)}=0.3\)?`,
+    correct: 'At 2 hours, the mass is growing by 30 percent of its current size per hour.',
+    wrong: [
+      'At 2 hours, the mass is growing by an amount equal to 0.3 gram per hour.',
+      'At 2 hours, the mass is 30 percent larger than it was when the culture began.',
+      'Over the first 2 hours, the mass grows by an average of 30 percent per hour.',
+    ],
+    explanation: tex`\(M'(2)=0.3\,M(2)\): the instantaneous growth rate is \(0.3\) times the mass present at that moment. It is \(0.3\) gram per hour only if \(M(2)=1\).`,
+  },
+
+  // ===== Unit 4: Rates of change in other contexts =====
+
+  // --- Level 1 ---
+  {
+    id: 'app-1a',
+    subtopic: 'u4-applied-rates',
+    level: 1,
+    stem: tex`A club has \(N(t)=5t^2+20t\) members \(t\) months after it opens. At what rate is membership changing at \(t=3\)?`,
+    correct: tex`\(50\ \text{members/month}\)`,
+    wrong: [tex`\(35\ \text{members/month}\)`, tex`\(105\ \text{members/month}\)`, tex`\(10\ \text{members/month}\)`],
+    explanation: tex`\(N'(t)=10t+20\), so \(N'(3)=50\). The value \(105\) is the number of members, and \(35\) is the average rate over the first three months.`,
+  },
+  {
+    id: 'app-1b',
+    subtopic: 'u4-applied-rates',
+    level: 1,
+    stem: tex`A square tile has side length \(s\) centimeters. What is the rate of change of its area with respect to \(s\) when \(s=6\)?`,
+    correct: tex`\(12\ \text{cm}^2/\text{cm}\)`,
+    wrong: [tex`\(36\ \text{cm}^2/\text{cm}\)`, tex`\(24\ \text{cm}^2/\text{cm}\)`, tex`\(6\ \text{cm}^2/\text{cm}\)`],
+    explanation: tex`\(A=s^2\), so \(\dfrac{dA}{ds}=2s=12\). The value \(36\) is the area and \(24\) is the perimeter.`,
+  },
+
+  // --- Level 2 ---
+  {
+    id: 'app-2a',
+    subtopic: 'u4-applied-rates',
+    level: 2,
+    stem: tex`The cost of making \(x\) items is \(C(x)=0.5x^2+3x+100\) dollars. What is the marginal cost \(C'(10)\)?`,
+    correct: tex`\(13\ \text{dollars/item}\)`,
+    wrong: [tex`\(8\ \text{dollars/item}\)`, tex`\(18\ \text{dollars/item}\)`, tex`\(180\ \text{dollars/item}\)`],
+    explanation: tex`\(C'(x)=x+3\), so \(C'(10)=13\). The value \(180\) is the total cost \(C(10)\), and \(18\) is the average cost per item.`,
+  },
+  {
+    id: 'app-2b',
+    subtopic: 'u4-applied-rates',
+    level: 2,
+    figure: {
+      type: 'table',
+      rows: [
+        [tex`\(t\ (\text{days})\)`, 0, 2, 5, 12],
+        [tex`\(D(t)\ (\text{thousands})\)`, 4, 18, 33, 61],
+      ],
+    },
+    stem: tex`The table gives the total downloads of an app, \(D(t)\). Over which interval is the average download rate greatest?`,
+    correct: 'From day 0 to day 2',
+    wrong: ['From day 2 to day 5', 'From day 5 to day 12', 'From day 0 to day 12'],
+    explanation: tex`The average rates are \(7\), \(5\) and \(4\) thousand per day on the three short intervals. The interval from day \(5\) to day \(12\) adds the most downloads, but over a much longer time.`,
+  },
+
+  // --- Level 3 ---
+  {
+    id: 'app-3a',
+    subtopic: 'u4-applied-rates',
+    level: 3,
+    stem: tex`A draining tank holds \(V(t)=2(30-t)^2\) liters after \(t\) minutes. What is the rate of change of the volume at \(t=10\)?`,
+    correct: tex`\(-80\ \text{L/min}\)`,
+    wrong: [tex`\(80\ \text{L/min}\)`, tex`\(-40\ \text{L/min}\)`, tex`\(800\ \text{L/min}\)`],
+    explanation: tex`\(V'(t)=4(30-t)(-1)\), so \(V'(10)=-80\). The factor \(-1\) from the chain rule makes the rate negative, as it should be for a draining tank.`,
+  },
+  {
+    id: 'app-3b',
+    subtopic: 'u4-applied-rates',
+    level: 3,
+    stem: tex`The temperature in a greenhouse is \(H(t)=60+10\sin\!\left(\dfrac{\pi t}{12}\right)\) degrees after \(t\) hours. How fast is it changing at \(t=0\)?`,
+    correct: tex`\(\dfrac{5\pi}{6}\ \text{degrees/h}\)`,
+    wrong: [tex`\(10\ \text{degrees/h}\)`, tex`\(\dfrac{\pi}{12}\ \text{degrees/h}\)`, tex`\(60\ \text{degrees/h}\)`],
+    explanation: tex`\(H'(t)=10\cos\!\left(\dfrac{\pi t}{12}\right)\cdot\dfrac{\pi}{12}\), so \(H'(0)=\dfrac{5\pi}{6}\). Leaving out the chain rule factor gives \(10\).`,
+  },
+
+  // --- Level 4 ---
+  {
+    id: 'app-4a',
+    subtopic: 'u4-applied-rates',
+    level: 4,
+    stem: tex`The concentration of a drug in the blood is \(C(t)=20te^{-t/2}\) milligrams per liter after \(t\) hours. What is \(C'(4)\), in milligrams per liter per hour?`,
+    correct: tex`\(-20e^{-2}\)`,
+    wrong: [tex`\(20e^{-2}\)`, tex`\(-40e^{-2}\)`, tex`\(80e^{-2}\)`],
+    explanation: tex`By the product and chain rules, \(C'(t)=20e^{-t/2}-10te^{-t/2}\), so \(C'(4)=-20e^{-2}\). The value \(80e^{-2}\) is the concentration itself.`,
+  },
+  {
+    id: 'app-4b',
+    subtopic: 'u4-applied-rates',
+    level: 4,
+    stem: tex`Two tanks hold \(A(t)=t^2+10t+50\) and \(B(t)=40t-2t^2\) liters for \(0\le t\le10\) minutes. At what time are their volumes changing at the same rate?`,
+    correct: tex`\(t=5\)`,
+    wrong: [tex`\(t=7.5\)`, tex`\(t=10\)`, tex`\(t=15\)`],
+    explanation: tex`Set the derivatives equal, not the volumes: \(2t+10=40-4t\), so \(t=5\).`,
+  },
+
+  // --- Level 5 ---
+  {
+    id: 'app-5a',
+    subtopic: 'u4-applied-rates',
+    level: 5,
+    stem: tex`A fish population is modeled by \(P(t)=\dfrac{1200}{1+3e^{-t}}\), where \(t\) is in years. At what rate is the population changing at \(t=0\)?`,
+    correct: tex`\(225\ \text{fish/year}\)`,
+    wrong: [tex`\(-225\ \text{fish/year}\)`, tex`\(900\ \text{fish/year}\)`, tex`\(300\ \text{fish/year}\)`],
+    explanation: tex`\(P'(t)=\dfrac{3600e^{-t}}{\left(1+3e^{-t}\right)^2}\), so \(P'(0)=\dfrac{3600}{16}=225\). The value \(300\) is the population \(P(0)\).`,
+  },
+  {
+    id: 'app-5b',
+    subtopic: 'u4-applied-rates',
+    level: 5,
+    stem: tex`The average cost per item is \(A(x)=\dfrac{C(x)}{x}\) dollars. If \(C(50)=2000\) and \(C'(50)=30\), what is \(A'(50)\), in dollars per item for each extra item?`,
+    correct: tex`\(-0.2\)`,
+    wrong: [tex`\(0.2\)`, tex`\(0.6\)`, tex`\(-10\)`],
+    explanation: tex`By the quotient rule, \(A'(50)=\dfrac{50\,C'(50)-C(50)}{50^2}=\dfrac{1500-2000}{2500}=-0.2\). Dividing \(C'(50)\) by \(50\) is not the derivative of a quotient.`,
+  },
+
+  // ===== Unit 4: Related rates =====
+
+  // --- Level 1 ---
+  {
+    id: 'rr-1a',
+    subtopic: 'u4-related-rates',
+    level: 1,
+    stem: tex`The radius of a circle increases at \(2\) centimeters per second. How fast is its area increasing when the radius is \(5\) centimeters?`,
+    correct: tex`\(20\pi\ \text{cm}^2/\text{s}\)`,
+    wrong: [tex`\(10\pi\ \text{cm}^2/\text{s}\)`, tex`\(25\pi\ \text{cm}^2/\text{s}\)`, tex`\(4\pi\ \text{cm}^2/\text{s}\)`],
+    explanation: tex`Differentiate \(A=\pi r^2\) with respect to time: \(\dfrac{dA}{dt}=2\pi r\dfrac{dr}{dt}=20\pi\). Forgetting \(\dfrac{dr}{dt}\) gives \(10\pi\).`,
+  },
+  {
+    id: 'rr-1b',
+    subtopic: 'u4-related-rates',
+    level: 1,
+    stem: tex`The side \(s\) and area \(A=s^2\) of a square both change with time. Which equation is correct?`,
+    correct: tex`\(\dfrac{dA}{dt}=2s\,\dfrac{ds}{dt}\)`,
+    wrong: [
+      tex`\(\dfrac{dA}{dt}=2\,\dfrac{ds}{dt}\)`,
+      tex`\(\dfrac{dA}{dt}=\left(\dfrac{ds}{dt}\right)^{2}\)`,
+      tex`\(\dfrac{dA}{dt}=s^2\,\dfrac{ds}{dt}\)`,
+    ],
+    explanation: tex`Differentiate both sides with respect to \(t\). Because \(s\) depends on \(t\), the chain rule gives \(2s\,\dfrac{ds}{dt}\).`,
+  },
+
+  // --- Level 2 ---
+  {
+    id: 'rr-2a',
+    subtopic: 'u4-related-rates',
+    level: 2,
+    stem: tex`Each edge of a cube grows at \(3\) centimeters per second. How fast is the volume increasing when an edge is \(4\) centimeters long?`,
+    correct: tex`\(144\ \text{cm}^3/\text{s}\)`,
+    wrong: [tex`\(48\ \text{cm}^3/\text{s}\)`, tex`\(64\ \text{cm}^3/\text{s}\)`, tex`\(27\ \text{cm}^3/\text{s}\)`],
+    explanation: tex`\(V=s^3\), so \(\dfrac{dV}{dt}=3s^2\dfrac{ds}{dt}=3\cdot16\cdot3=144\). Without \(\dfrac{ds}{dt}\) the result is \(48\).`,
+  },
+  {
+    id: 'rr-2b',
+    subtopic: 'u4-related-rates',
+    level: 2,
+    stem: tex`A point moves along the curve \(y=x^3\). When \(x=2\), \(\dfrac{dx}{dt}=2\). What is \(\dfrac{dy}{dt}\) at that moment?`,
+    correct: tex`\(24\)`,
+    wrong: [tex`\(12\)`, tex`\(8\)`, tex`\(48\)`],
+    explanation: tex`\(\dfrac{dy}{dt}=3x^2\dfrac{dx}{dt}=12\cdot2=24\). The value \(12\) is the slope \(\dfrac{dy}{dx}\), not the rate with respect to time.`,
+  },
+
+  // --- Level 3 ---
+  {
+    id: 'rr-3a',
+    subtopic: 'u4-related-rates',
+    level: 3,
+    stem: tex`A \(10\)-foot ladder leans on a wall. Its bottom slides away at \(2\) feet per second. When the bottom is \(6\) feet from the wall, what is the rate of change of the height of the top?`,
+    correct: tex`\(-\dfrac32\ \text{ft/s}\)`,
+    wrong: [tex`\(\dfrac32\ \text{ft/s}\)`, tex`\(-\dfrac83\ \text{ft/s}\)`, tex`\(-\dfrac65\ \text{ft/s}\)`],
+    explanation: tex`From \(x^2+y^2=100\), \(x\dfrac{dx}{dt}+y\dfrac{dy}{dt}=0\). Here \(y=8\), so \(\dfrac{dy}{dt}=-\dfrac{6\cdot2}{8}\). The height is decreasing, so the rate is negative.`,
+  },
+  {
+    id: 'rr-3b',
+    subtopic: 'u4-related-rates',
+    level: 3,
+    figure: {
+      type: 'table',
+      rows: [
+        [tex`\(t\ (\text{s})\)`, 0, 2, 4],
+        [tex`\(r(t)\ (\text{cm})\)`, 5, 7, 10],
+      ],
+    },
+    stem: tex`A spherical balloon has radius \(r(t)\). Estimating \(r'(2)\) from \(t=0\) and \(t=4\), how fast is the volume \(V=\dfrac43\pi r^3\) increasing at \(t=2\)?`,
+    correct: tex`\(245\pi\ \text{cm}^3/\text{s}\)`,
+    wrong: [tex`\(196\pi\ \text{cm}^3/\text{s}\)`, tex`\(500\pi\ \text{cm}^3/\text{s}\)`, tex`\(\dfrac{245\pi}{3}\ \text{cm}^3/\text{s}\)`],
+    explanation: tex`\(r'(2)\approx\dfrac{10-5}{4}=1.25\), and \(\dfrac{dV}{dt}=4\pi r^2\dfrac{dr}{dt}=4\pi(49)(1.25)=245\pi\). Use the radius at \(t=2\), which is \(7\).`,
+  },
+
+  // --- Level 4 ---
+  {
+    id: 'rr-4a',
+    subtopic: 'u4-related-rates',
+    level: 4,
+    stem: tex`A tank is a cone with its point down, \(12\) meters tall with top radius \(6\) meters. Water enters at \(4\pi\) cubic meters per minute. How fast is the water level rising when the depth is \(4\) meters?`,
+    correct: tex`\(1\ \text{m/min}\)`,
+    wrong: [tex`\(\dfrac14\ \text{m/min}\)`, tex`\(\dfrac13\ \text{m/min}\)`, tex`\(3\ \text{m/min}\)`],
+    explanation: tex`Similar triangles give \(r=\dfrac h2\), so \(V=\dfrac{\pi h^3}{12}\) and \(\dfrac{dV}{dt}=\dfrac{\pi h^2}{4}\dfrac{dh}{dt}\). At \(h=4\), \(4\pi=4\pi\dfrac{dh}{dt}\). The radius changes with the depth, so it cannot be held at \(6\).`,
+  },
+  {
+    id: 'rr-4b',
+    subtopic: 'u4-related-rates',
+    level: 4,
+    stem: tex`Two cars leave the same intersection, one heading east and one north. When the first is \(3\) km away at \(40\) km per hour and the second is \(4\) km away at \(30\) km per hour, how fast is the distance between them increasing?`,
+    correct: tex`\(48\ \text{km/h}\)`,
+    wrong: [tex`\(50\ \text{km/h}\)`, tex`\(70\ \text{km/h}\)`, tex`\(240\ \text{km/h}\)`],
+    explanation: tex`From \(D^2=x^2+y^2\), \(D\dfrac{dD}{dt}=x\dfrac{dx}{dt}+y\dfrac{dy}{dt}\). With \(D=5\), \(5\dfrac{dD}{dt}=120+120\). Combining the two speeds as \(\sqrt{40^2+30^2}\) ignores where the cars are.`,
+  },
+
+  // --- Level 5 ---
+  {
+    id: 'rr-5a',
+    subtopic: 'u4-related-rates',
+    level: 5,
+    stem: tex`A \(6\)-foot person walks away from a \(15\)-foot lamp post at \(5\) feet per second. How fast is the tip of the person's shadow moving?`,
+    correct: tex`\(\dfrac{25}{3}\ \text{ft/s}\)`,
+    wrong: [tex`\(\dfrac{10}{3}\ \text{ft/s}\)`, tex`\(\dfrac{25}{2}\ \text{ft/s}\)`, tex`\(5\ \text{ft/s}\)`],
+    explanation: tex`Let \(x\) be the distance walked and \(L\) the distance from the post to the tip. Similar triangles give \(\dfrac{15}{L}=\dfrac{6}{L-x}\), so \(L=\dfrac53x\). The value \(\dfrac{10}{3}\) is how fast the shadow's length grows.`,
+  },
+  {
+    id: 'rr-5b',
+    subtopic: 'u4-related-rates',
+    level: 5,
+    stem: tex`A balloon rises straight up at \(5\) meters per second from a point \(100\) meters from an observer on level ground. How fast is the angle of elevation increasing when the balloon is \(100\) meters high?`,
+    correct: tex`\(\dfrac{1}{40}\ \text{rad/s}\)`,
+    wrong: [tex`\(\dfrac{1}{20}\ \text{rad/s}\)`, tex`\(\dfrac{1}{10}\ \text{rad/s}\)`, tex`\(\dfrac{\sqrt2}{40}\ \text{rad/s}\)`],
+    explanation: tex`From \(\tan\theta=\dfrac{h}{100}\), \(\sec^2\theta\,\dfrac{d\theta}{dt}=\dfrac{5}{100}\). At \(h=100\), \(\theta=\dfrac\pi4\) and \(\sec^2\theta=2\), so \(\dfrac{d\theta}{dt}=\dfrac1{40}\).`,
+  },
+
+  // ===== Unit 4: Local linearity and approximation =====
+
+  // --- Level 1 ---
+  {
+    id: 'lin-1a',
+    subtopic: 'u4-linearization',
+    level: 1,
+    stem: tex`If \(f(2)=5\) and \(f'(2)=3\), what is the tangent line approximation of \(f(2.1)\)?`,
+    correct: tex`\(5.3\)`,
+    wrong: [tex`\(5.1\)`, tex`\(3.5\)`, tex`\(11.3\)`],
+    explanation: tex`\(f(2.1)\approx f(2)+f'(2)(2.1-2)=5+3(0.1)=5.3\). Multiply the slope by the change in \(x\), not by \(x\) itself.`,
+  },
+  {
+    id: 'lin-1b',
+    subtopic: 'u4-linearization',
+    level: 1,
+    stem: tex`Which is the linearization of \(f(x)=x^2\) at \(x=3\)?`,
+    correct: tex`\(L(x)=9+6(x-3)\)`,
+    wrong: [tex`\(L(x)=9+6x\)`, tex`\(L(x)=6+9(x-3)\)`, tex`\(L(x)=9+2x(x-3)\)`],
+    explanation: tex`\(L(x)=f(3)+f'(3)(x-3)\) with \(f(3)=9\) and \(f'(3)=6\). The slope must be a number, evaluated at \(x=3\).`,
+  },
+
+  // --- Level 2 ---
+  {
+    id: 'lin-2a',
+    subtopic: 'u4-linearization',
+    level: 2,
+    stem: tex`Using the tangent line to \(y=\sqrt x\) at \(x=4\), what is the approximation of \(\sqrt{4.1}\)?`,
+    correct: tex`\(2.025\)`,
+    wrong: [tex`\(2.05\)`, tex`\(2.1\)`, tex`\(2.4\)`],
+    explanation: tex`The slope at \(4\) is \(\dfrac{1}{2\sqrt4}=\dfrac14\), so \(\sqrt{4.1}\approx2+\dfrac14(0.1)=2.025\).`,
+  },
+  {
+    id: 'lin-2b',
+    subtopic: 'u4-linearization',
+    level: 2,
+    figure: {
+      type: 'graph',
+      label: 'Graph of f with a dashed tangent line at x = 2 passing through (1, 0) and (4, 3)',
+      x: [0, 5],
+      y: [0, 5],
+      curve: { fn: (x) => (x * x) / 4, from: 0, to: 4.4 },
+      tangent: [[1, 0], [5, 4]],
+      dots: [[2, 1]],
+    },
+    stem: tex`The graph shows \(f\) and the line tangent to it at \(x=2\). What is the tangent line approximation of \(f(3)\)?`,
+    correct: tex`\(2\)`,
+    wrong: [tex`\(1\)`, tex`\(2.25\)`, tex`\(3\)`],
+    explanation: tex`Read the height of the dashed line, not of the curve, at \(x=3\). The line passes through \((2,1)\) with slope \(1\), so its height there is \(2\).`,
+  },
+
+  // --- Level 3 ---
+  {
+    id: 'lin-3a',
+    subtopic: 'u4-linearization',
+    level: 3,
+    stem: tex`Suppose \(f(1)=4\), \(f'(1)=-2\) and \(f''(x)>0\) for all \(x\). What is the tangent line estimate of \(f(1.2)\), and how does it compare with the true value?`,
+    correct: tex`\(3.6\), an underestimate`,
+    wrong: [tex`\(3.6\), an overestimate`, tex`\(4.4\), an underestimate`, tex`\(4.4\), an overestimate`],
+    explanation: tex`\(4+(-2)(0.2)=3.6\). Because \(f''>0\), the graph is concave up and lies above its tangent lines, so the estimate is too small. The sign of \(f'\) does not decide this.`,
+  },
+  {
+    id: 'lin-3b',
+    subtopic: 'u4-linearization',
+    level: 3,
+    stem: tex`The linearization of \(\ln x\) at \(x=1\) is used to estimate \(\ln(1.04)\). What is the estimate, and how does it compare with the true value?`,
+    correct: tex`\(0.04\), an overestimate`,
+    wrong: [tex`\(0.04\), an underestimate`, tex`\(1.04\), an overestimate`, tex`\(1.04\), an underestimate`],
+    explanation: tex`\(L(x)=\ln1+1\cdot(x-1)\), so \(L(1.04)=0.04\). Since \((\ln x)''=-\dfrac1{x^2}<0\), the graph lies below its tangent lines.`,
+  },
+
+  // --- Level 4 ---
+  {
+    id: 'lin-4a',
+    subtopic: 'u4-linearization',
+    level: 4,
+    stem: tex`Using linear approximation at \(x=8\), what is the estimate of \(\sqrt[3]{8.12}\)?`,
+    correct: tex`\(2.01\)`,
+    wrong: [tex`\(2.04\)`, tex`\(2.12\)`, tex`\(2.16\)`],
+    explanation: tex`For \(f(x)=x^{1/3}\), \(f'(8)=\dfrac13\cdot8^{-2/3}=\dfrac1{12}\), so the estimate is \(2+\dfrac{0.12}{12}=2.01\). The negative exponent puts \(8^{2/3}\) in the denominator.`,
+  },
+  {
+    id: 'lin-4b',
+    subtopic: 'u4-linearization',
+    level: 4,
+    stem: tex`The point \((2,2)\) is on the curve \(x^2+y^3=12\). Use the tangent line there to estimate \(y\) when \(x=2.3\).`,
+    correct: tex`\(1.9\)`,
+    wrong: [tex`\(2.1\)`, tex`\(1.8\)`, tex`\(1.7\)`],
+    explanation: tex`\(2x+3y^2y'=0\), so \(y'=-\dfrac{2x}{3y^2}=-\dfrac13\) at \((2,2)\). Then \(y\approx2-\dfrac13(0.3)=1.9\).`,
+  },
+
+  // --- Level 5 ---
+  {
+    id: 'lin-5a',
+    subtopic: 'u4-linearization',
+    level: 5,
+    stem: tex`A function satisfies \(f(0)=2\) and \(f'(x)=x+f(x)\). Using the tangent line at \(x=0\), estimate \(f(0.1)\) and compare it with the true value.`,
+    correct: tex`\(2.2\), an underestimate`,
+    wrong: [tex`\(2.2\), an overestimate`, tex`\(2.1\), an underestimate`, tex`\(2.1\), an overestimate`],
+    explanation: tex`\(f'(0)=0+2=2\), so the estimate is \(2.2\). Differentiating, \(f''(x)=1+f'(x)\), which is positive near \(0\). The graph is concave up, so the tangent line lies below it.`,
+  },
+  {
+    id: 'lin-5b',
+    subtopic: 'u4-linearization',
+    level: 5,
+    figure: {
+      type: 'graph',
+      label: 'Graph of the derivative of f: a line segment from (0, 3) to (4, -1)',
+      yLabel: "f'(x)",
+      x: [0, 4],
+      y: [-2, 3],
+      pieces: [[[0, 3], [4, -1]]],
+    },
+    stem: tex`The graph of \(f'\) is shown, and \(f(2)=3\). Estimate \(f(2.2)\) with the tangent line at \(x=2\), and compare it with the true value.`,
+    correct: tex`\(3.2\), an overestimate`,
+    wrong: [tex`\(3.2\), an underestimate`, tex`\(2.8\), an overestimate`, tex`\(2.8\), an underestimate`],
+    explanation: tex`The graph gives \(f'(2)=1\), so the estimate is \(3+1(0.2)=3.2\). Since \(f'\) is decreasing, \(f\) is concave down and lies below its tangent lines. The slope of the graph shown is \(f''\), not the tangent slope.`,
+  },
+
+  // ===== Unit 4: L'Hôpital's rule =====
+
+  // --- Level 1 ---
+  {
+    id: 'lh-1a',
+    subtopic: 'u4-lhopital',
+    level: 1,
+    stem: tex`To which limit can L'Hôpital's rule be applied directly?`,
+    correct: tex`\(\displaystyle\lim_{x\to0}\dfrac{e^x-1}{x}\)`,
+    wrong: [
+      tex`\(\displaystyle\lim_{x\to0}\dfrac{e^x+1}{x}\)`,
+      tex`\(\displaystyle\lim_{x\to1}\dfrac{x+1}{x-1}\)`,
+      tex`\(\displaystyle\lim_{x\to0}\dfrac{\cos x}{x+1}\)`,
+    ],
+    explanation: tex`The rule needs the form \(\dfrac00\) or \(\dfrac\infty\infty\). Only \(\dfrac{e^x-1}{x}\) gives \(\dfrac00\). A nonzero number over \(0\) is not an indeterminate form.`,
+  },
+  {
+    id: 'lh-1b',
+    subtopic: 'u4-lhopital',
+    level: 1,
+    stem: tex`\(\displaystyle\lim_{x\to0}\dfrac{e^{2x}-1}{x}=\)`,
+    correct: tex`\(2\)`,
+    wrong: [tex`\(0\)`, tex`\(1\)`, 'The limit does not exist.'],
+    explanation: tex`The form is \(\dfrac00\), so differentiate top and bottom: \(\dfrac{2e^{2x}}{1}\to2\). Forgetting the chain rule gives \(1\).`,
+  },
+
+  // --- Level 2 ---
+  {
+    id: 'lh-2a',
+    subtopic: 'u4-lhopital',
+    level: 2,
+    stem: tex`\(\displaystyle\lim_{x\to\infty}\dfrac{\ln x}{x}=\)`,
+    correct: tex`\(0\)`,
+    wrong: [tex`\(1\)`, tex`\(e\)`, tex`\(\infty\)`],
+    explanation: tex`The form is \(\dfrac\infty\infty\). Differentiating gives \(\dfrac{1/x}{1}\to0\). The form \(\dfrac\infty\infty\) does not simplify to \(1\).`,
+  },
+  {
+    id: 'lh-2b',
+    subtopic: 'u4-lhopital',
+    level: 2,
+    stem: tex`\(\displaystyle\lim_{x\to1}\dfrac{\ln x}{x^2-1}=\)`,
+    correct: tex`\(\dfrac12\)`,
+    wrong: [tex`\(0\)`, tex`\(1\)`, tex`\(2\)`],
+    explanation: tex`The form is \(\dfrac00\): differentiate the numerator and the denominator separately to get \(\dfrac{1/x}{2x}\to\dfrac12\).`,
+  },
+
+  // --- Level 3 ---
+  {
+    id: 'lh-3a',
+    subtopic: 'u4-lhopital',
+    level: 3,
+    stem: tex`\(\displaystyle\lim_{x\to0}\dfrac{2x+\cos x}{x+1}=\)`,
+    correct: tex`\(1\)`,
+    wrong: [tex`\(2\)`, tex`\(0\)`, 'The limit does not exist.'],
+    explanation: tex`Substituting gives \(\dfrac11=1\). This is not an indeterminate form, so L'Hôpital's rule does not apply. Using it anyway gives \(2\).`,
+  },
+  {
+    id: 'lh-3b',
+    subtopic: 'u4-lhopital',
+    level: 3,
+    figure: {
+      type: 'table',
+      rows: [
+        [tex`\(x\)`, 2],
+        [tex`\(f(x)\)`, 0],
+        [tex`\(f'(x)\)`, 6],
+        [tex`\(g(x)\)`, 0],
+        [tex`\(g'(x)\)`, -3],
+      ],
+    },
+    stem: tex`The functions \(f\) and \(g\) have continuous derivatives. What is \(\displaystyle\lim_{x\to2}\dfrac{f(x)}{g(x)}\)?`,
+    correct: tex`\(-2\)`,
+    wrong: [tex`\(0\)`, tex`\(2\)`, tex`\(-\dfrac12\)`],
+    explanation: tex`Both functions are \(0\) at \(2\), so the form is \(\dfrac00\) and the limit is \(\dfrac{f'(2)}{g'(2)}=\dfrac{6}{-3}=-2\).`,
+  },
+
+  // --- Level 4 ---
+  {
+    id: 'lh-4a',
+    subtopic: 'u4-lhopital',
+    level: 4,
+    stem: tex`\(\displaystyle\lim_{x\to0}\dfrac{e^{3x}-1-3x}{x^2}=\)`,
+    correct: tex`\(\dfrac92\)`,
+    wrong: [tex`\(\dfrac32\)`, tex`\(9\)`, tex`\(0\)`],
+    explanation: tex`Apply the rule twice: \(\dfrac{3e^{3x}-3}{2x}\), still \(\dfrac00\), then \(\dfrac{9e^{3x}}{2}\to\dfrac92\). Each differentiation needs the chain rule factor \(3\).`,
+  },
+  {
+    id: 'lh-4b',
+    subtopic: 'u4-lhopital',
+    level: 4,
+    stem: tex`\(\displaystyle\lim_{x\to\infty}\dfrac{\ln\!\left(e^{2x}+x\right)}{x}=\)`,
+    correct: tex`\(2\)`,
+    wrong: [tex`\(0\)`, tex`\(1\)`, tex`\(\infty\)`],
+    explanation: tex`The form is \(\dfrac\infty\infty\), giving \(\displaystyle\lim\dfrac{2e^{2x}+1}{e^{2x}+x}\). That is again \(\dfrac\infty\infty\), and further steps lead to \(2\).`,
+  },
+
+  // --- Level 5 ---
+  {
+    id: 'lh-5a',
+    subtopic: 'u4-lhopital',
+    level: 5,
+    stem: tex`\(\displaystyle\lim_{x\to0}\dfrac{\sin x-x}{x^3}=\)`,
+    correct: tex`\(-\dfrac16\)`,
+    wrong: [tex`\(\dfrac16\)`, tex`\(-\dfrac13\)`, tex`\(0\)`],
+    explanation: tex`Three applications are needed: \(\dfrac{\cos x-1}{3x^2}\), then \(\dfrac{-\sin x}{6x}\), then \(\dfrac{-\cos x}{6}\to-\dfrac16\). Check that the form is still \(\dfrac00\) before each step.`,
+  },
+  {
+    id: 'lh-5b',
+    subtopic: 'u4-lhopital',
+    level: 5,
+    stem: tex`For what value of \(k\) is \(\displaystyle\lim_{x\to0}\dfrac{e^{kx}-1}{\sin(2x)}=3\)?`,
+    correct: tex`\(6\)`,
+    wrong: [tex`\(3\)`, tex`\(\dfrac32\)`, tex`\(\dfrac23\)`],
+    explanation: tex`The form is \(\dfrac00\), and the rule gives \(\dfrac{ke^{kx}}{2\cos(2x)}\to\dfrac k2\). So \(k=6\). Forgetting the factor \(2\) from \(\sin(2x)\) gives \(3\).`,
   },
 ];
