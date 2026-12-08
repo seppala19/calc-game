@@ -103,5 +103,8 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  event.respondWith(saved().then((file) => file || fetch(request)));
+  // A file not saved under this exact address is fetched. Without a connection, the
+  // saved copy with another ?v= is used, so a mismatched release still works offline.
+  const anyVersion = () => saved({ ignoreSearch: true }).then((file) => file || Response.error());
+  event.respondWith(saved().then((file) => file || fetch(request).catch(anyVersion)));
 });
