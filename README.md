@@ -1,4 +1,4 @@
-# Özkan'ın sevdası
+# Calc Streak
 
 A streak game for AP Calculus AB/BC, covering Units 1 to 3. Answer multiple-choice questions in a row. Each correct answer makes the next question harder, and one wrong answer ends the streak.
 

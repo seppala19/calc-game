@@ -1,6 +1,6 @@
 {
-  "name": "Özkan'ın sevdası",
-  "short_name": "Özkan'ın sevdası",
+  "name": "Calc Streak",
+  "short_name": "Calc Streak",
   "description": "A streak game for AP Calculus AB/BC, Units 1 to 3.",
   "start_url": "./",
   "scope": "./",
