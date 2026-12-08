@@ -181,6 +181,10 @@ button:not(:disabled):active { transform: scale(0.98); }
 @media (hover: none) and (pointer: coarse) { .keys { display: none; } }
 
 .site-footer { margin-top: 2.5rem; color: var(--muted); font-size: 0.8rem; text-align: center; }
+.site-footer a, #how .hint a { color: inherit; display: inline-block; padding: 0.5rem 0.25rem; }
+/* Leaving the page ends a run, so the footer link is not offered during one. */
+#game:not([hidden]) ~ .site-footer .privacy-link { display: none; }
+.privacy a { color: var(--accent); }
 
 /* ---------- Menu screens ---------- */
 
