@@ -229,7 +229,9 @@ legend { font-family: var(--serif); font-weight: 700; padding: 0; margin-bottom:
 .topic { margin: 0 0 12px; color: var(--pencil); font-size: 15px; }
 .stem { margin: 0 0 var(--square); font-family: var(--serif); font-size: 20px; line-height: 32px; overflow-wrap: break-word; }
 .stem:focus { outline: none; }
-.stem.scroll { overflow-x: auto; overflow-y: hidden; padding-bottom: 4px; }
+/* A formula too wide even when shrunk scrolls inside its own line, never the page. */
+.stem, .why p, .review-item p, .review-item li { overflow-x: auto; overflow-y: hidden; padding-block: 2px; }
+.stem.scroll, .why p.scroll { padding-bottom: 6px; }
 
 .choices { display: grid; gap: 12px; }
 .choice {
@@ -592,3 +594,6 @@ svg.graph { display: block; width: 100%; max-width: 16rem; height: auto; margin:
   .choice { min-height: 48px; }
   .choice .answer { padding: 6px 2px; }
 }
+
+/* Explanations carry the longest formulas, so their math is set a little smaller. */
+.why .katex { font-size: 1.05em; }

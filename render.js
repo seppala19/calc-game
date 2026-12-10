@@ -3,8 +3,11 @@
   const SVG_NS = 'http://www.w3.org/2000/svg';
 
   // Keeps the "?" or "," that follows a formula on the same line as the formula.
+  // Only for formulas in one piece: KaTeX breaks a longer one between its pieces,
+  // and holding such a formula together would push it off a narrow screen.
   function keepPunctuation(element) {
     for (const katex of element.querySelectorAll('.katex')) {
+      if (katex.querySelectorAll('.base').length > 1) continue;
       // auto-render wraps each formula in a span of its own.
       const formula = katex.parentElement.childNodes.length === 1 ? katex.parentElement : katex;
       const next = formula.nextSibling;

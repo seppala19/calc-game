@@ -130,7 +130,10 @@
       const stem = summary.appendChild(el('span', 'stem-line', question.stem));
       math(stem);
       item.addEventListener('toggle', () => {
-        if (item.open && !item.querySelector('.body')) item.appendChild(openedMistake(question));
+        if (item.open && !item.querySelector('.body')) {
+          item.appendChild(openedMistake(question));
+          Play.fitAll(item);
+        }
       });
     }
   }

@@ -27,14 +27,21 @@
 
   // Long inline math cannot wrap. If the question is wider than the screen, the
   // text shrinks just enough to fit, and scrolls sideways only as a last resort.
-  function fit(stem) {
+  function fit(stem, smallest = 16) {
     stem.style.fontSize = '';
     stem.classList.remove('scroll');
     if (stem.scrollWidth <= stem.clientWidth) return;
     const base = parseFloat(getComputedStyle(stem).fontSize);
-    const size = Math.max(16, Math.floor(base * (stem.clientWidth / stem.scrollWidth) * 0.98));
+    const size = Math.max(smallest, Math.floor(base * (stem.clientWidth / stem.scrollWidth) * 0.98));
     stem.style.fontSize = `${size}px`;
     if (stem.scrollWidth > stem.clientWidth) stem.classList.add('scroll');
+  }
+
+  // The same for every block of math text in a part of the page, once it is shown.
+  function fitAll(root) {
+    for (const block of root.querySelectorAll('.stem, .stem-line')) fit(block);
+    // Explanations may shrink further before they have to scroll.
+    for (const block of root.querySelectorAll('.why p')) fit(block, 14);
   }
 
   // Two columns on a laptop, unless an answer would not fit in half the width.
@@ -190,6 +197,7 @@
     $('next-button').textContent = outcome.next || 'Next question';
     $('next-button').hidden = false;
     feedback.hidden = false;
+    fitAll(feedback);
     // The answers are disabled now, so keyboard focus moves to the main button.
     $('next-button').focus({ preventScroll: true });
     $('next-button').scrollIntoView({ block: 'nearest' });
@@ -222,6 +230,7 @@
     $('sheet-open').hidden = true;
     $('pad-open').hidden = true;
     $('sprint-controls').hidden = true;
+    fitAll($('question'));
     // Drawn once the plot is on screen and has a size.
     if (result.curve) window.RunCurve.draw($('result-curve'), { ...result.curve, animate: 'new' });
     window.scrollTo(0, 0);
@@ -350,5 +359,5 @@
   // Draws the session's current question again, for moving about in a sprint.
   const refresh = () => session && advance();
 
-  window.Play = { start, streak, refresh, showResult, reviewNodes, subtopicName };
+  window.Play = { start, streak, refresh, showResult, reviewNodes, subtopicName, fitAll };
 })();
