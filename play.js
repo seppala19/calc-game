@@ -123,7 +123,11 @@
 
   function advance() {
     const item = session.next();
-    if (!item) return showResult(session.finish());
+    if (!item) {
+      const result = session.finish();
+      if (result) showResult(result); // a single retry just goes back
+      return;
+    }
     setView('play');
     window.Scratchpad.reset();
     $('game').classList.remove('just-answered');

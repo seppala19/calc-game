@@ -337,17 +337,7 @@
     same(store.stats(), { answered: 0, right: 0 });
     same(store.data().welcomed, true, 'no welcome screen again');
   });
-  test('erasing the bests leaves the other data', () => {
-    const storage = memory(legacy);
-    const store = Store().create(storage);
-    answer(store, 'gt-1a', true);
-    store.saveBestRun('u1', [1, 2]);
-    store.eraseBests();
-    same(Object.values(store.bests()).filter(Boolean), []);
-    same(store.data().runs, {});
-    same(store.stats().answered, 1);
-    same(storage.dump()['calc-streak.selection'], legacy['calc-streak.selection']);
-  });
+
   test('the game still works when storage is blocked', () => {
     const blocked = {
       get length() { throw new Error('blocked'); },

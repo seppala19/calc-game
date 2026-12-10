@@ -352,6 +352,9 @@ legend { font-family: var(--serif); font-weight: 700; padding: 0; margin-bottom:
 details.item { border-top: 1px solid var(--grid); background: var(--paper); }
 details.item summary { min-height: 48px; padding: 12px 0; cursor: pointer; }
 details.item summary .when { display: block; color: var(--pencil); font-size: 15px; }
+details.item summary .stem-line { display: block; font-family: var(--serif); line-height: 32px; overflow-wrap: break-word; }
+details.item .body .why { margin-top: 12px; }
+details.item .body > .btn { margin-top: 12px; }
 details.item .body { padding-bottom: var(--square); }
 
 /* ---------- Settings, how it works, welcome ---------- */
@@ -558,3 +561,9 @@ svg.graph { display: block; width: 100%; max-width: 16rem; height: auto; margin:
 .review-item li.correct { color: var(--good); font-weight: 700; }
 
 .review-list .why { margin-top: 12px; }
+
+/* A mistake opens to its answer; the cue says so in words. */
+#mistakes-list summary { list-style: none; }
+#mistakes-list summary::-webkit-details-marker { display: none; }
+#mistakes-list summary::after { content: "Show answer"; display: inline-block; color: var(--accent); text-decoration: underline; text-underline-offset: 4px; }
+#mistakes-list details[open] summary::after { content: "Hide answer"; }

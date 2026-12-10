@@ -108,11 +108,6 @@
       return true;
     }
 
-    function eraseBests() {
-      for (const bucket of Object.keys(window.Engine.BUCKETS)) remove(bestKey(bucket));
-      update((d) => { d.runs = {}; });
-    }
-
     function loadSelection(subtopics) {
       const saved = parse(read(SELECTION));
       if (!saved || !(saved.unit in window.Engine.BUCKETS) || !Array.isArray(saved.unticked)) {
@@ -263,7 +258,7 @@
     }
 
     return {
-      readBest, bests, saveBest, eraseBests, loadSelection, saveSelection,
+      readBest, bests, saveBest, loadSelection, saveSelection,
       data, update, log, record, stats, mistakes, settings, setSetting,
       saveBestRun, bestRun, sprintBest, saveSprintBest, daily, saveDaily, dailyDone,
       summary, exportData, preview, importData, erase,

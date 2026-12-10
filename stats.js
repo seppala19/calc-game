@@ -1,41 +1,141 @@
-// Best streaks (the Stats screen grows from here).
+// Stats and Mistakes. Everything shown is a count of what was answered on this
+// device; there is no made-up score.
 (function () {
-  const { $, el } = window.App;
+  const { $, el, math } = window.App;
   const E = window.Engine;
   const store = window.Store.main;
+  const S = window.SUBTOPICS;
+  const Q = window.QUESTIONS;
+  const Play = window.Play;
+  const DAYS_SHOWN = 7;
 
-  function renderBests() {
+  const percent = (right, total) => Math.round((right / total) * 100);
+  const score = (marks) => [...marks].filter((m) => m === '1').length;
+
+  function row(list, term, value) {
+    const item = list.appendChild(el('div'));
+    item.appendChild(el('dt', '', term));
+    item.appendChild(el('dd', '', value));
+  }
+
+  function bests() {
     const list = $('bests');
     list.textContent = '';
     for (const [bucket, name] of Object.entries(E.BUCKETS)) {
       const best = store.readBest(bucket);
       // A pair has no button, so it is listed only once it has a record.
-      if (!E.BUTTONS.includes(bucket) && best === 0) continue;
-      const row = list.appendChild(el('div'));
-      row.appendChild(el('dt', '', name));
-      row.appendChild(el('dd', '', best));
+      if (E.BUTTONS.includes(bucket) || best) row(list, name, best);
     }
-    // Erasing needs a second tap, and there is nothing to erase when every best is 0.
-    $('reset-confirm').hidden = true;
-    $('reset-button').hidden = false;
-    $('reset-button').disabled = Object.values(store.bests()).every((best) => best === 0);
   }
 
-  $('reset-button').addEventListener('click', () => {
-    $('reset-button').hidden = true;
-    $('reset-confirm').hidden = false;
-    $('reset-no').focus();
-  });
-  $('reset-no').addEventListener('click', () => {
-    renderBests();
-    $('reset-button').focus();
-  });
-  $('reset-yes').addEventListener('click', () => {
-    store.eraseBests();
-    renderBests();
-    document.querySelector('#stats [data-back]').focus();
-  });
+  function sprintBests() {
+    const list = $('sprint-bests');
+    list.textContent = '';
+    const saved = Object.entries(store.data().sprintBests).sort(([a], [b]) => a.localeCompare(b));
+    for (const [units, result] of saved) {
+      row(list, window.Setup.unitsName(units.split('.').map(Number)), `${result.score} of ${E.SPRINT_SIZE} in ${window.Sprint.clock(result.seconds)}`);
+    }
+    $('sprint-none').hidden = saved.length > 0;
+  }
 
-  window.App.screen('stats', 'stats', renderBests);
-  window.App.screen('best', 'stats', renderBests); // the old address
+  function days() {
+    const history = store.data().daily;
+    const today = new Date();
+    const list = $('days');
+    list.textContent = '';
+    for (let back = DAYS_SHOWN - 1; back >= 0; back -= 1) {
+      const date = new Date(today.getFullYear(), today.getMonth(), today.getDate() - back);
+      const entry = history[E.dateKey(date)];
+      const done = entry?.done;
+      const item = list.appendChild(el('li', done ? '' : 'open'));
+      item.style.setProperty('--p', done ? score(entry.marks) / entry.marks.length : 0);
+      const text = done ? `${score(entry.marks)}/${entry.marks.length}` : back === 0 ? 'to do' : 'none';
+      item.appendChild(el('span', '', text));
+      item.appendChild(el('span', 'day-name', `${date.toLocaleDateString('en-US', { weekday: 'short' })} ${date.getDate()}`));
+    }
+    $('days-row').textContent = window.Daily.rowText();
+
+    const all = $('daily-history');
+    all.textContent = '';
+    for (const key of store.dailyDone().reverse()) {
+      all.appendChild(el('li', '', `${key}: ${score(history[key].marks)} of ${history[key].marks.length}`));
+    }
+    $('daily-all').hidden = !all.children.length;
+  }
+
+  // Right answers per subtopic, as ten squares and the plain counts.
+  function accuracy() {
+    const { totals } = store.data();
+    const box = $('accuracy');
+    box.textContent = '';
+    for (const unit of E.UNITS) {
+      const group = box.appendChild(el('div'));
+      group.appendChild(el('h2', '', `Unit ${unit}`));
+      for (const subtopic of S.filter((s) => s.unit === unit)) {
+        const [right, seen] = totals[subtopic.id] || [0, 0];
+        const line = group.appendChild(el('div', seen ? 'acc-row' : 'acc-row empty'));
+        line.appendChild(el('span', 'acc-name', subtopic.name));
+        const meter = line.appendChild(el('span', 'meter'));
+        meter.setAttribute('aria-hidden', 'true');
+        meter.appendChild(el('i')).style.width = `${seen ? percent(right, seen) : 0}%`;
+        line.appendChild(el('span', 'acc-value', seen ? `${right} of ${seen}, ${percent(right, seen)}%` : 'Not tried yet'));
+      }
+    }
+  }
+
+  function showStats() {
+    const { answered, right } = store.stats();
+    $('stats-total').textContent = answered
+      ? `${window.Modes.plural(answered, 'question')} answered, ${right} right. That is ${percent(right, answered)}%.`
+      : 'Nothing answered yet. Your counts appear here as you play.';
+    const missed = store.mistakes().length;
+    $('mistakes-button').textContent = missed ? `Review ${window.Modes.plural(missed, 'mistake')}` : 'No mistakes to review';
+    $('mistakes-button').disabled = missed === 0;
+    bests();
+    sprintBests();
+    days();
+    accuracy();
+  }
+
+  // ---------- Mistakes ----------
+
+  // One question, opened: its choices with the answer marked, and a retry.
+  function openedMistake(question) {
+    const body = el('div', 'body');
+    const nodes = Play.reviewNodes(question, E.shuffle([0, 1, 2, 3]));
+    // The topic and stem are already in the summary line.
+    body.append(...nodes.filter((n) => !n.classList.contains('topic') && !n.classList.contains('stem')));
+    const retry = body.appendChild(el('button', 'btn primary', 'Retry this question'));
+    retry.type = 'button';
+    retry.addEventListener('click', () => window.Modes.retry(question));
+    return body;
+  }
+
+  function showMistakes() {
+    const found = store.mistakes()
+      .map((mistake) => ({ ...mistake, question: Q.find((q) => q.id === mistake.id) }))
+      .filter((mistake) => mistake.question);
+    $('mistakes-note').textContent = found.length
+      ? 'Newest first. A question leaves this list when you answer it right twice in a row.'
+      : 'No mistakes to review. Questions you get wrong appear here until you answer them right twice in a row.';
+
+    const list = $('mistakes-list');
+    list.textContent = '';
+    for (const { question, at, row: inRow } of found) {
+      const item = list.appendChild(el('details', 'item'));
+      const summary = item.appendChild(el('summary'));
+      const missedOn = new Date(at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+      const once = inRow === 1 ? ' Right once since: one more clears it.' : '';
+      summary.appendChild(el('span', 'when', `${Play.subtopicName(question.subtopic)}. Missed ${missedOn}.${once}`));
+      const stem = summary.appendChild(el('span', 'stem-line', question.stem));
+      math(stem);
+      item.addEventListener('toggle', () => {
+        if (item.open && !item.querySelector('.body')) item.appendChild(openedMistake(question));
+      });
+    }
+  }
+
+  window.App.screen('stats', 'stats', showStats);
+  window.App.screen('best', 'stats', showStats); // the old address
+  window.App.screen('mistakes', 'mistakes', showMistakes);
 })();

@@ -117,5 +117,24 @@
   $('weak-start').addEventListener('click', weak);
   window.App.screen('weak', 'weak', showWeak);
 
-  window.Modes = { feedbackRun, practice, weak, plural };
+  // ---------- Retrying one mistake ----------
+
+  function retry(question) {
+    let asked = false;
+    Play.start({
+      mode: 'retry',
+      quitLabel: 'Back to mistakes',
+      count: () => 'Retry',
+      note: () => 'From your mistakes.',
+      next() {
+        if (asked) return null;
+        asked = true;
+        return { question, order: E.shuffle([0, 1, 2, 3]) };
+      },
+      answer: (isRight) => ({ title: isRight ? 'Correct.' : 'Not correct.', why: true, next: 'Back to mistakes' }),
+      finish: () => window.App.back(),
+    });
+  }
+
+  window.Modes = { feedbackRun, practice, weak, retry, plural };
 })();
