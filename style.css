@@ -582,7 +582,8 @@ svg.graph { display: block; width: 100%; max-width: 16rem; height: auto; margin:
 /* ---------- Phones ----------
    Everything above the answers is kept short, so they stay on screen. */
 @media (max-width: 599px) {
-  main { padding-top: 16px; }
+  main { padding-top: 12px; }
+  #game .table-wrap { margin-bottom: 8px; }
   /* The full width, so both margins are the same. */
   .screen { width: 100%; }
   .links { column-gap: 10px; font-size: 15px; }
