@@ -120,6 +120,9 @@
     });
     homeDrawn = true;
     window.Setup.showQuick($('quick-button'));
+    $('daily-today').textContent = window.Daily.state();
+    // Weak spots appears once there is enough history to work from.
+    $('weak-mode').hidden = !window.Engine.weakReady(store.data().totals);
 
     const sprint = window.Sprint.status();
     $('resume-button').hidden = !sprint;

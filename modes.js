@@ -1,6 +1,6 @@
 // The runs that give feedback after each question and have no game over.
 (function () {
-  const { el } = window.App;
+  const { $, el } = window.App;
   const E = window.Engine;
   const Q = window.QUESTIONS;
   const Play = window.Play;
@@ -78,5 +78,44 @@
     againLabel: 'Practice these topics again',
   });
 
-  window.Modes = { feedbackRun, practice, plural };
+  // ---------- Weak spots ----------
+
+  const store = window.Store.main;
+
+  function weak() {
+    const { totals, missed } = store.data();
+    const questions = E.weakSet(Q, totals, missed);
+    if (!questions.length) return;
+    store.update((d) => { d.last = { mode: 'weak' }; });
+    feedbackRun({ mode: 'weak', questions, again: weak, againLabel: 'Practice weak spots again' });
+  }
+
+  // The screen before the run: what it will draw on, in plain counts.
+  function showWeak() {
+    const { totals, missed } = store.data();
+    const ready = E.weakReady(totals);
+    const mistakes = Object.keys(missed).length;
+    const weakest = Object.entries(totals)
+      .filter(([, [, seen]]) => seen >= 5)
+      .sort(([, [a, x]], [, [b, y]]) => a / x - b / y)
+      .slice(0, 3);
+
+    $('weak-about').textContent = ready
+      ? `${E.WEAK_SIZE} questions: your ${plural(mistakes, 'past mistake')} first, newest first, then your weakest subtopics.`
+      : `Weak spots needs some history. Answer ${E.WEAK_READY - E.answeredIn(totals)} more questions in any mode.`;
+    const list = $('weak-list');
+    list.textContent = '';
+    for (const [id, [good, seen]] of ready ? weakest : []) {
+      const row = list.appendChild(el('div'));
+      row.appendChild(el('dt', '', Play.subtopicName(id)));
+      row.appendChild(el('dd', '', `${good} of ${seen} right`));
+    }
+    $('weak-start').hidden = !ready;
+    $('weak-start').disabled = !window.App.mathReady;
+  }
+
+  $('weak-start').addEventListener('click', weak);
+  window.App.screen('weak', 'weak', showWeak);
+
+  window.Modes = { feedbackRun, practice, weak, plural };
 })();

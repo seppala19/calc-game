@@ -29,6 +29,7 @@
   <script defer src="play.js?v=1.3.1"></script>
   <script defer src="modes.js?v=1.3.1"></script>
   <script defer src="sprint.js?v=1.3.1"></script>
+  <script defer src="daily.js?v=1.3.1"></script>
 </head>
 <body>
   <main>
@@ -61,6 +62,8 @@
         <li><button type="button" class="mode" data-go="play"><span class="mode-name">Streak</span><span class="mode-desc">Questions get harder as you go. One miss ends the run.</span></button></li>
         <li><button type="button" class="mode" data-go="practice"><span class="mode-name">Practice</span><span class="mode-desc">Choose topics. Read the explanation after every answer.</span></button></li>
         <li><button type="button" class="mode" data-go="sprint"><span class="mode-name">Exam sprint</span><span class="mode-desc">15 questions in 30 minutes. Answers come at the end.</span></button></li>
+        <li><button type="button" class="mode" data-go="daily"><span class="mode-name">Daily set</span><span class="mode-desc">10 questions, the same for everyone today. One try.</span><span id="daily-today" class="mode-state"></span></button></li>
+        <li id="weak-mode" hidden><button type="button" class="mode" data-go="weak"><span class="mode-name">Weak spots</span><span class="mode-desc">Questions from the subtopics you miss most.</span></button></li>
       </ul>
     </section>
 
@@ -129,6 +132,23 @@
 
       <div id="result-actions" class="actions result-actions" hidden></div>
       <p id="key-hint" class="keys hint">Press 1 to 4 to answer, Enter for the next question, S for the scratchpad.</p>
+    </section>
+
+    <section id="daily" class="screen narrow" hidden>
+      <button type="button" class="link back" data-back>Back</button>
+      <h1>Daily set</h1>
+      <p id="daily-date" class="score-line"></p>
+      <p>10 questions chosen from all units, two at each level. Everyone gets the same set on the same day. You have one try, and you see each answer as you go.</p>
+      <div id="daily-state"></div>
+      <p id="daily-row" class="hint"></p>
+    </section>
+
+    <section id="weak" class="screen narrow" hidden>
+      <button type="button" class="link back" data-back>Back</button>
+      <h1>Weak spots</h1>
+      <p id="weak-about"></p>
+      <dl id="weak-list" class="rows" style="grid-template-columns: 1fr"></dl>
+      <div class="stack"><button type="button" id="weak-start" class="btn primary">Start weak spots run</button></div>
     </section>
 
     <section id="stats" class="screen narrow" hidden>

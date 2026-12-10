@@ -182,14 +182,20 @@
   }
 
   // What Quick play repeats: the last run started, or the saved Streak selection.
+  // The Daily set is never repeated, as it has one try a day.
   function last() {
     const saved = store.data().last;
-    if (saved && MODES[saved.mode]) return saved;
+    if (saved && (MODES[saved.mode] || saved.mode === 'weak')) return saved;
     return { mode: 'streak', ...store.loadSelection(S) };
   }
 
   function showQuick(button) {
     const run = last();
+    if (run.mode === 'weak') {
+      button.disabled = !mathReady;
+      button.textContent = 'Repeat last: Weak spots';
+      return;
+    }
     const settings = MODES[run.mode];
     let name;
     let possible = mathReady;
@@ -208,6 +214,12 @@
   // The setup screen goes into the history first, so leaving the run lands there.
   function quick() {
     const run = last();
+    if (run.mode === 'weak') {
+      if (!mathReady) return;
+      window.App.go('weak');
+      window.Modes.weak();
+      return;
+    }
     mode = run.mode;
     take(run);
     window.App.go(MODES[run.mode].route);
