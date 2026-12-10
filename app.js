@@ -80,6 +80,29 @@
     return nodes;
   }
 
+  // ---------- Formula sheet panel ----------
+  // During practice the sheet opens over the question, so the run is not left.
+  // It takes one history entry, so the Back button closes it first.
+
+  function openSheet() {
+    const panel = $('sheet-panel');
+    if (panel.open) return;
+    prepareSheet();
+    $('sheet-slot').appendChild($('sheet-body'));
+    history.pushState({ depth: history.state?.depth || 0, sheet: true }, '', location.hash);
+    document.body.classList.add('panel-open');
+    panel.showModal();
+  }
+
+  function closeSheet() {
+    const panel = $('sheet-panel');
+    if (!$('sheet-slot').contains($('sheet-body'))) return;
+    $('formulas').appendChild($('sheet-body'));
+    if (panel.open) panel.close();
+    document.body.classList.remove('panel-open');
+    if (history.state?.sheet) history.back();
+  }
+
   // ---------- Home ----------
 
   let homeDrawn = false;
@@ -96,7 +119,14 @@
       animate: homeDrawn ? '' : 'draw',
     });
     homeDrawn = true;
-    window.Setup.showQuick($('quick-button'), mathReady);
+    window.Setup.showQuick($('quick-button'));
+
+    const sprint = window.Sprint.status();
+    $('resume-button').hidden = !sprint;
+    if (sprint) $('resume-button').textContent = sprint.label;
+    const running = Boolean(sprint && !sprint.expired);
+    $('formulas-link').disabled = running;
+    $('formulas-link').textContent = running ? 'Formula sheet (closed during a sprint)' : 'Formula sheet';
   }
 
   // ---------- Formula sheet ----------
@@ -126,6 +156,15 @@
     }
     for (const button of document.querySelectorAll('[data-back]')) button.addEventListener('click', back);
     $('quick-button').addEventListener('click', () => window.Setup.quick());
+    $('resume-button').addEventListener('click', () => {
+      go('sprint');
+      window.Sprint.resume();
+    });
+    $('sheet-close').addEventListener('click', closeSheet);
+    $('sheet-panel').addEventListener('cancel', (event) => {
+      event.preventDefault();
+      closeSheet();
+    });
     // Jumping scrolls instead of changing the hash, which names the screen.
     for (const button of document.querySelectorAll('[data-unit-jump]')) {
       button.addEventListener('click', () => {
@@ -136,7 +175,12 @@
     }
     window.addEventListener('popstate', () => {
       window.Scratchpad.close();
-      show(routeFromHash());
+      // Back with the sheet open closes the sheet and stays on the question.
+      if ($('sheet-panel').open) {
+        closeSheet();
+        return;
+      }
+      if (routeFromHash() !== current) show(routeFromHash());
     });
 
     window.Store.main.data(); // creates the 2.0 data next to the old keys, once
@@ -162,7 +206,7 @@
   }
 
   window.App = {
-    $, el, math, mathReady, screen, guard, go, back, announce, reportLink, explanation,
+    $, el, math, mathReady, screen, guard, go, back, announce, reportLink, explanation, openSheet,
     current: () => current,
     start,
   };

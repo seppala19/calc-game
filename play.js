@@ -3,10 +3,12 @@
 // A mode hands Play.start() a session:
 //   mode            name saved with each answer
 //   count(), note() the line above the question, and the smaller one under it
-//   levels()        the run curve, or null for modes without one
+//   levels()        the run curve, if the mode has one
 //   next()          { question, order } or null when there is nothing left
 //   answer(right)   { title, why, next } to carry on, or { result }
 //   finish()        the result when next() has nothing left
+// Optional: formulas (offer the sheet), quitLabel, quit(), shown(), key(event),
+// choose(button) to hold a choice without marking it, left() when the screen goes.
 // A result is { title, note, curve, keepQuestion, why, body, actions }.
 (function () {
   const { $, el, math } = window.App;
@@ -78,6 +80,28 @@
     button.appendChild(el('span', 'verdict', words));
   }
 
+  // A question with its answer shown, for reviews: the choices are not buttons.
+  // pick is the index chosen into [correct, ...wrong], or null.
+  function reviewNodes(question, order, pick = null) {
+    const nodes = [el('p', 'topic', subtopicName(question.subtopic))];
+    if (question.figure) nodes.push(window.CalcRender.figure(question.figure));
+    nodes.push(el('div', 'stem', question.stem));
+    const texts = [question.correct, ...question.wrong];
+    const list = el('div', 'choices');
+    order.forEach((index, place) => {
+      const row = list.appendChild(el('div', 'choice'));
+      row.appendChild(el('span', 'letter', LETTERS[place]));
+      row.appendChild(el('span', 'answer', texts[index]));
+      if (index === 0) mark(row, 'correct', pick === 0 ? 'Your answer, correct' : 'Correct answer');
+      else if (index === pick) mark(row, 'wrong', 'Your answer');
+    });
+    const why = el('div', 'why');
+    why.append(...window.App.explanation(question));
+    nodes.push(list, why);
+    for (const node of nodes.slice(0, -1)) math(node);
+    return nodes;
+  }
+
   // ---------- Running a session ----------
 
   function setView(name) {
@@ -90,6 +114,7 @@
 
   function updateBar(animate = '') {
     $('count').textContent = session.count();
+    $('timer').hidden = !session.sprint;
     $('bar-note').textContent = session.note ? session.note() : '';
     const levels = session.levels ? session.levels() : null;
     $('run-plot').hidden = !levels;
@@ -107,16 +132,24 @@
     $('quit-button').textContent = session.quitLabel || 'Quit run';
     $('quit-button').hidden = false;
     $('pad-open').hidden = !window.Scratchpad.supported;
+    $('sheet-open').hidden = !session.formulas;
+    $('sprint-controls').hidden = !session.sprint;
+    $('key-hint').textContent = session.sprint
+      ? 'Press 1 to 4 to choose, Enter for the next question, F to flag, S for the scratchpad.'
+      : 'Press 1 to 4 to answer, Enter for the next question, S for the scratchpad.';
     view = { question: item.question, shownAt: performance.now(), answered: false };
     // The bar goes first: the question is measured with the page in its final shape.
     updateBar();
     view.buttons = drawQuestion(item.question, item.order, choose);
+    session.shown?.();
+    if (!session) return;
     window.scrollTo(0, 0);
     $('stem').focus({ preventScroll: true });
   }
 
   function choose(picked) {
     if (!view || view.answered) return;
+    if (session.choose) return session.choose(picked);
     view.answered = true;
     const { question, buttons } = view;
     for (const button of buttons) button.disabled = true;
@@ -182,6 +215,9 @@
       button.addEventListener('click', action.run);
     }
     $('quit-button').hidden = true;
+    $('sheet-open').hidden = true;
+    $('pad-open').hidden = true;
+    $('sprint-controls').hidden = true;
     // Drawn once the plot is on screen and has a size.
     if (result.curve) window.RunCurve.draw($('result-curve'), { ...result.curve, animate: 'new' });
     window.scrollTo(0, 0);
@@ -284,6 +320,7 @@
   $('next-button').addEventListener('click', advance);
   $('quit-button').addEventListener('click', () => (session?.quit ? session.quit() : window.App.back()));
   $('pad-open').addEventListener('click', openPad);
+  $('sheet-open').addEventListener('click', () => window.App.openSheet());
   window.addEventListener('resize', () => session && !$('stem').hidden && fit($('stem')));
   document.fonts?.ready.then(() => session && fit($('stem')));
 
@@ -306,5 +343,8 @@
     }
   });
 
-  window.Play = { start, streak, drawQuestion, mark, subtopicName, fit };
+  // Draws the session's current question again, for moving about in a sprint.
+  const refresh = () => session && advance();
+
+  window.Play = { start, streak, refresh, showResult, reviewNodes, subtopicName };
 })();

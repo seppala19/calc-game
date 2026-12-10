@@ -210,6 +210,12 @@
       fit();
     },
     close: finish,
+    // The drawing so far, and putting one back, for moving about in an exam sprint.
+    save: () => [...strokes],
+    load(saved = []) {
+      strokes = [...saved];
+      if (dialog.open) redraw();
+    },
     // Starts with a blank pad, for the next question.
     reset() {
       strokes = [];

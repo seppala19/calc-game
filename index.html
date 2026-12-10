@@ -27,6 +27,8 @@
   <script defer src="app.js?v=1.3.1"></script>
   <script defer src="setup.js?v=1.3.1"></script>
   <script defer src="play.js?v=1.3.1"></script>
+  <script defer src="modes.js?v=1.3.1"></script>
+  <script defer src="sprint.js?v=1.3.1"></script>
 </head>
 <body>
   <main>
@@ -41,11 +43,12 @@
         <h1 class="title">Calc Streak</h1>
         <p>AP Calculus AB and BC practice, Units 1 to 4.</p>
         <div class="stack">
+          <button type="button" id="resume-button" class="btn primary" hidden></button>
           <button type="button" class="btn primary" data-go="play">Start a streak</button>
           <button type="button" id="quick-button" class="btn">Repeat last</button>
         </div>
         <nav class="links" aria-label="More">
-          <button type="button" class="link" data-go="formulas">Formula sheet</button>
+          <button type="button" id="formulas-link" class="link" data-go="formulas">Formula sheet</button>
           <button type="button" class="link" data-go="stats">Stats</button>
           <button type="button" class="link" data-go="how">How it works</button>
         </nav>
@@ -56,6 +59,8 @@
       </div>
       <ul class="modes">
         <li><button type="button" class="mode" data-go="play"><span class="mode-name">Streak</span><span class="mode-desc">Questions get harder as you go. One miss ends the run.</span></button></li>
+        <li><button type="button" class="mode" data-go="practice"><span class="mode-name">Practice</span><span class="mode-desc">Choose topics. Read the explanation after every answer.</span></button></li>
+        <li><button type="button" class="mode" data-go="sprint"><span class="mode-name">Exam sprint</span><span class="mode-desc">15 questions in 30 minutes. Answers come at the end.</span></button></li>
       </ul>
     </section>
 
@@ -63,7 +68,7 @@
       <button type="button" class="link back" data-back>Back</button>
       <h1 id="setup-title">Streak</h1>
       <p id="setup-desc"></p>
-      <fieldset>
+      <fieldset id="unit-field">
         <legend>Units</legend>
         <div id="unit-buttons" class="unit-buttons"></div>
       </fieldset>
@@ -78,8 +83,10 @@
     <section id="game" class="screen split" data-view="play" hidden>
       <header class="bar">
         <p id="count" class="count"></p>
+        <p id="timer" class="count timer" hidden></p>
         <div class="tools">
           <button type="button" id="pad-open" class="link">Scratchpad</button>
+          <button type="button" id="sheet-open" class="link">Formula sheet</button>
           <button type="button" id="quit-button" class="link">Quit run</button>
         </div>
         <p id="bar-note" class="bar-note"></p>
@@ -97,6 +104,22 @@
         <div id="figure"></div>
         <div id="stem" class="stem" tabindex="-1"></div>
         <div id="choices" class="choices"></div>
+        <div id="sprint-controls" hidden>
+          <div class="sprint-nav">
+            <button type="button" id="sprint-prev" class="btn">Previous</button>
+            <button type="button" id="sprint-flag" class="btn" aria-pressed="false">Flag</button>
+            <button type="button" id="sprint-next" class="btn">Skip</button>
+          </div>
+          <ol id="sprint-palette" class="palette" aria-label="Questions in this sprint"></ol>
+          <div class="stack"><button type="button" id="sprint-finish" class="btn primary">Finish sprint</button></div>
+          <div id="sprint-confirm" class="notice" role="alert" hidden>
+            <p id="sprint-confirm-text"></p>
+            <div class="stack">
+              <button type="button" id="sprint-yes" class="btn primary">Finish sprint</button>
+              <button type="button" id="sprint-back" class="btn">Keep working</button>
+            </div>
+          </div>
+        </div>
         <div id="feedback" class="feedback" hidden>
           <h2 id="feedback-title"></h2>
           <div id="why" class="why"></div>
@@ -352,6 +375,14 @@
       </div>
     </section>
   </main>
+
+  <dialog id="sheet-panel" class="panel" aria-label="Formula sheet">
+    <div class="panel-bar">
+      <strong>Formula sheet</strong>
+      <button type="button" class="btn primary end" id="sheet-close">Done</button>
+    </div>
+    <div id="sheet-slot" class="panel-scroll"></div>
+  </dialog>
 
   <dialog id="pad" class="panel" aria-label="Scratchpad">
     <div class="panel-bar">
