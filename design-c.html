@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<!--
+  Direction C: plot sheet. Design system (the same notes are shown at the top of the page).
+  Palette: paper, pen black, pen grey, pen blue, pen violet, grid; green and red pens for marking.
+  The dark theme is a blueprint.
+  Type: B612 only (400, 700), drawn for aircraft cockpit displays.
+  Layout: each screen is a drawing sheet with ticked edges and a title block that holds the facts.
+  Memorable element: a miss is drawn as a jump discontinuity, an open circle where the run
+  stopped and a filled point on the axis below.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Calc Streak, direction C: plot sheet</title>
+  <link rel="stylesheet" href="vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="design-frame.css">
+  <style>
+    @font-face { font-family: "B612"; src: url(vendor/fonts/b612-latin-400-normal.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+    @font-face { font-family: "B612"; src: url(vendor/fonts/b612-latin-700-normal.woff2) format("woff2"); font-weight: 700; font-display: swap; }
+
+    .light {
+      --paper: #ffffff; --ink: #111820; --pencil: #4b5765; --accent: #1244b8; --accent-ink: #ffffff; --curve: #1244b8;
+      --line: #687586; --grid: #dfe5ee; --good: #0d6840; --good-bg: #e4f3eb; --bad: #ad1d28; --bad-bg: #fcebec;
+      --tangent: #8433a0;
+    }
+    .dark {
+      --paper: #0f2745; --ink: #edf4ff; --pencil: #b4c8e4; --accent: #9fccff; --accent-ink: #0b1d36; --curve: #9fccff;
+      --line: #7598c9; --grid: #234169; --good: #93e2b4; --good-bg: #12403c; --bad: #ffb4ae; --bad-bg: #482740;
+      --tangent: #e8bdf7;
+    }
+
+    .frame { font: 400 16px/1.5 "B612", sans-serif; }
+    .screen { display: flex; flex-direction: column; padding: 8px; }
+    /* The sheet: one frame, ticked along the top and left edges. */
+    .sheet { position: relative; flex: 1; display: grid; align-content: start; gap: 20px; padding: 20px 14px 24px 18px; border: 2px solid var(--ink); }
+    .sheet::before, .sheet::after { content: ""; position: absolute; pointer-events: none; }
+    .sheet::before { top: 0; left: 0; right: 0; height: 7px; background: repeating-linear-gradient(90deg, var(--ink) 0 1px, transparent 1px 20px); }
+    .sheet::after { top: 0; left: 0; bottom: 0; width: 7px; background: repeating-linear-gradient(var(--ink) 0 1px, transparent 1px 20px); }
+    .frame h1 { font-size: 32px; line-height: 1.2; font-weight: 700; }
+    .frame h2 { font-size: 24px; line-height: 1.25; font-weight: 700; }
+    .frame h3 { font-size: 17px; font-weight: 700; }
+    .note-text { color: var(--pencil); font-size: 14px; }
+    .frame .press { min-height: 48px; padding: 10px 16px; border: 2px solid var(--ink); text-align: center; font-weight: 700; }
+    .frame .press.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+    .frame .link { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; min-height: 44px; display: inline-flex; align-items: center; }
+    .links { display: flex; flex-wrap: wrap; gap: 0 18px; }
+    .stack { display: grid; gap: 10px; }
+
+    /* The title block of an engineering drawing carries the facts. */
+    .title-block { display: grid; grid-template-columns: 1fr 1fr; border: 2px solid var(--ink); }
+    .frame .title-block > * { min-width: 0; padding: 8px 10px; border: 0 solid var(--ink); }
+    .frame .title-block > :nth-child(odd) { border-right-width: 1px; }
+    .frame .title-block > :nth-child(n+3) { border-top-width: 1px; }
+    .frame .title-block > .wide { grid-column: 1 / -1; border-right-width: 0; }
+    .title-block b { font-size: 20px; }
+    .frame .title-block button.cell { min-height: 44px; text-decoration: underline; text-underline-offset: 3px; color: var(--accent); }
+
+    svg.run { height: 150px; }
+    .run .axis { stroke: var(--ink); stroke-width: 1.5; }
+    .run .tick { stroke: var(--ink); stroke-width: 1; }
+    .run .tick-label { fill: var(--pencil); font: 400 13px "B612", sans-serif; }
+    .run .curve { stroke: var(--curve); stroke-width: 2.5; }
+    .run .point { fill: var(--curve); }
+    .run .head { fill: var(--curve); }
+    .run .hole { fill: var(--paper); stroke: var(--bad); stroke-width: 2.5; }
+    .run .filled { fill: var(--bad); }
+    .run .drop { stroke: var(--bad); stroke-width: 1.5; stroke-dasharray: 4 4; }
+    .run .note { fill: var(--bad); font: 700 13px "B612", sans-serif; }
+
+    /* The modes are the sheet's parts list: one ruled box. */
+    .modes { display: grid; border: 1.5px solid var(--ink); }
+    .frame .mode { display: grid; align-content: start; gap: 2px; padding: 12px; min-height: 64px; border-top: 1px solid var(--line); }
+    .frame .mode:first-child { border-top: 0; background: var(--accent); color: var(--accent-ink); }
+    .mode-name { font-size: 18px; font-weight: 700; }
+    .mode-desc, .mode-state { color: var(--pencil); font-size: 14px; }
+    .mode-streak .mode-desc { color: var(--accent-ink); }
+    .mode-state { color: var(--accent); font-weight: 700; }
+
+    .topic { color: var(--pencil); font-size: 14px; }
+    .q { display: grid; gap: 16px; align-content: start; min-width: 0; }
+    .stem { font-size: 18px; line-height: 1.7; }
+    .choices { display: grid; gap: 10px; }
+    .frame .choice { display: grid; grid-template-columns: 44px 1fr auto; align-items: stretch; min-height: 56px; border: 1.5px solid var(--line); }
+    .letter { display: grid; place-items: center; font-weight: 700; border-right: 1.5px solid var(--line); }
+    .choice .answer { align-self: center; padding-left: 12px; }
+    .verdict { align-self: center; padding: 0 10px; font-size: 13px; font-weight: 700; }
+    .frame .choice.correct { border: 2.5px solid var(--good); background: var(--good-bg); }
+    .frame .choice.wrong { border: 2.5px solid var(--bad); background: var(--bad-bg); }
+    .correct .letter { background: var(--good); border-color: var(--good); color: var(--paper); }
+    .wrong .letter { background: var(--bad); border-color: var(--bad); color: var(--paper); }
+    .correct .verdict { color: var(--good); }
+    .wrong .verdict { color: var(--bad); }
+
+    .figure { display: flex; justify-content: center; }
+    svg.graph { max-width: 16rem; }
+    .graph .grid { stroke: var(--grid); stroke-width: 1; }
+    .graph .axis { stroke: var(--ink); stroke-width: 1.5; }
+    .graph text { fill: var(--pencil); font: 400 13px "B612", sans-serif; }
+    .graph .curve { stroke: var(--curve); stroke-width: 2.5; }
+    .graph .tangent { stroke: var(--tangent); stroke-width: 2; stroke-dasharray: 10 4 2 4; }
+    .graph .dot { fill: var(--curve); }
+    .graph .dot.open { fill: var(--paper); stroke: var(--curve); stroke-width: 2; }
+
+    .why { display: grid; gap: 4px; }
+    .keys { display: none; }
+    .bests { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0 24px; }
+    .best { display: flex; justify-content: space-between; padding: 5px 0; }
+    .best dd { font-weight: 700; }
+    .acc { display: grid; gap: 28px; }
+    .acc-unit { display: grid; gap: 8px; align-content: start; }
+    .acc-axis { display: flex; justify-content: space-between; color: var(--pencil); font-size: 13px; margin-right: 128px; }
+    .acc-row { display: grid; grid-template-columns: 1fr 116px; gap: 0 12px; align-items: center; }
+    .acc-name { grid-column: 1 / -1; font-size: 14px; }
+    /* A dot plot on a shared 0 to 100% axis. */
+    .meter { position: relative; height: 18px; border-left: 1px solid var(--line); border-right: 1px solid var(--line); }
+    .meter::before { content: ""; position: absolute; left: 0; right: 0; top: 8px; height: 1px; background: var(--line); }
+    .meter::after { content: ""; position: absolute; left: 50%; top: 3px; height: 12px; width: 1px; background: var(--line); }
+    .meter i { position: absolute; z-index: 1; top: 3px; left: calc(var(--p) * 100% - 6px); width: 12px; height: 12px; border-radius: 50%; background: var(--curve); }
+    .empty .meter i { display: none; }
+    .acc-value { font-size: 13px; text-align: right; font-variant-numeric: tabular-nums; }
+    .empty .acc-value { color: var(--pencil); }
+    .days { display: grid; grid-template-columns: repeat(7, 1fr); }
+    .day { display: grid; justify-items: center; padding: 6px 0; font-size: 13px; }
+    .day.open { color: var(--pencil); }
+    .day-score { font-weight: 700; }
+    .day-name { color: var(--pencil); }
+
+    @container frame (min-width: 900px) {
+      .screen { padding: 20px; }
+      .sheet { padding: 40px 44px; gap: 24px 64px; align-items: start; }
+      svg.graph { max-width: 20rem; }
+      .keys { display: block; }
+      .home { grid-template-columns: minmax(0, 1fr) 440px; grid-template-rows: auto 1fr; }
+      .home .plot { grid-column: 1; grid-row: 1; } .home .modes { grid-column: 2; grid-row: 1 / 3; } .home .foot { grid-column: 1; grid-row: 2; align-self: end; max-width: 520px; }
+      .home svg.run { height: 380px; }
+      .ask { grid-template-columns: minmax(0, 1fr) 440px; grid-template-rows: auto auto 1fr; }
+      .ask .q { grid-column: 1; grid-row: 1 / 4; max-width: 680px; } .ask .plot { grid-column: 2; grid-row: 1; } .ask .keys { grid-column: 2; grid-row: 2; } .ask .foot { grid-column: 2; grid-row: 3; align-self: end; }
+      .ask svg.run { height: 340px; }
+      .ask .choices { grid-template-columns: 1fr 1fr; }
+      .miss { grid-template-columns: minmax(0, 1fr) 440px; grid-template-rows: auto auto 1fr; }
+      .miss .body { grid-column: 1; grid-row: 1 / 4; max-width: 680px; } .miss .head { grid-column: 2; grid-row: 1; } .miss .plot { grid-column: 2; grid-row: 2; } .miss .foot { grid-column: 2; grid-row: 3; align-self: end; }
+      .miss svg.run { height: 340px; }
+      .stats { grid-template-columns: 340px minmax(0, 1fr); grid-template-rows: auto 1fr; }
+      .stats .head, .stats .side { grid-column: 1; } .stats .acc { grid-column: 2; grid-row: 1 / 3; grid-template-columns: 1fr 1fr; gap: 32px 48px; }
+    }
+  </style>
+  <script defer src="vendor/katex/katex.min.js"></script>
+  <script defer src="vendor/katex/contrib/auto-render.min.js"></script>
+  <script defer src="questions.js"></script>
+  <script defer src="render.js"></script>
+  <script>
+    window.DESIGN = {
+      run: { miss: 'jump', axes: true, pad: { l: 12, r: 16, t: 14, b: 28 }, point: 3, minX: 16 },
+      palette: [
+        ['Paper', '--paper', 'White, or blueprint blue'],
+        ['Pen black', '--ink', 'Text, frame, axes'],
+        ['Pen grey', '--pencil', 'Notes'],
+        ['Pen blue', '--accent', 'The run curve, primary action'],
+        ['Pen violet', '--tangent', 'Tangent lines'],
+        ['Grid', '--grid', 'Graph ruling'],
+        ['Correct', '--good', 'Green pen'],
+        ['Wrong', '--bad', 'Red pen'],
+      ],
+      pairs: [
+        ['Text', '--ink', '--paper', 4.5], ['Notes', '--pencil', '--paper', 4.5], ['Links', '--accent', '--paper', 4.5],
+        ['Button label', '--accent-ink', '--accent', 4.5], ['Correct', '--good', '--paper', 4.5], ['Correct mark on its tint', '--good', '--good-bg', 4.5],
+        ['Wrong', '--bad', '--paper', 4.5], ['Wrong mark on its tint', '--bad', '--bad-bg', 4.5],
+        ['Answer box outline', '--line', '--paper', 3], ['Curve', '--curve', '--paper', 3], ['Tangent line', '--tangent', '--paper', 3],
+      ],
+    };
+  </script>
+  <script defer src="design-frame.js"></script>
+</head>
+<body>
+  <nav id="toolbar" aria-label="Mockup view"></nav>
+
+  <header class="system light" style="background: var(--paper); color: var(--ink)">
+    <h1>Direction C: plot sheet</h1>
+    <p>Output from a plotter: a framed sheet, ticked edges, precise pens, and a title block that states the facts. The dark theme is a blueprint.</p>
+    <div class="columns">
+      <div>
+        <h2>Palette</h2>
+        <table><thead><tr><th></th><th>Light</th><th>Dark</th><th></th></tr></thead><tbody data-palette></tbody></table>
+      </div>
+      <div>
+        <h2>Contrast, measured by this page</h2>
+        <table><thead><tr><th></th><th>Light</th><th>Dark</th><th></th></tr></thead><tbody data-contrast></tbody></table>
+      </div>
+    </div>
+    <h2>Type</h2>
+    <p style="font: 700 32px/1.2 'B612', sans-serif">B612 700 at 32, the title</p>
+    <p style="font: 700 24px/1.3 'B612', sans-serif">700 at 24, results</p>
+    <p style="font: 400 18px/1.7 'B612', sans-serif">400 at 18, question text. Drawn for cockpit displays: 1 l I, 0 O and 6 8 stay distinct.</p>
+    <p style="font: 400 14px/1.5 'B612', sans-serif">400 at 14, notes. Sizes: 13, 14, 16, 18, 24, 32.</p>
+    <h2>Layout</h2>
+    <p>Every screen is one drawing sheet. Corners are square everywhere because it is drawn with a ruler. The facts of a run live in a title block, as on an engineering drawing.</p>
+    <div class="columns">
+<pre aria-label="Phone wireframe">
+ +---------------------------+
+ |  y|        ___/           |
+ |   |___----'      question |
+ | [Streak 7  | Level 5     ]|
+ | [Scratchpad| Quit run    ]|
+ |  topic    [ graph ]       |
+ |  The question text ...    |
+ |  [A|                    ] |
+ |  [B|                    ] |
+ |  [C|                    ] |
+ |  [D|                    ] |
+ +---------------------------+
+</pre>
+<pre aria-label="Laptop wireframe">
+ +------------------------------------------------+
+ |  topic                      |   ___/           |
+ |       [ graph ]             |__-'     question  |
+ |  The question text ...      |                  |
+ |  [A|          ] [B|       ] |                  |
+ |  [C|          ] [D|       ] | [Streak | Level] |
+ |                             | [Notes  | Quit ] |
+ +------------------------------------------------+
+</pre>
+    </div>
+    <h2>The one memorable element</h2>
+    <p>A miss is drawn as a jump discontinuity: an open circle where the run was heading, and a filled point down on the axis. A calculus student reads it at once.</p>
+    <h2>Motion</h2>
+    <p>The pen plots the new segment (250 ms), the filled point drops to the axis after a miss (250 ms), and the home curve plots once (300 ms). This mockup animates only the curve.</p>
+    <h2>Graph style</h2>
+    <div class="specimen figure" data-fill="figure" data-q="rates-2a"></div>
+  </header>
+
+  <div id="app"></div>
+
+  <template data-screen="home">
+    <div class="screen">
+      <div class="sheet home">
+        <div class="plot">
+          <svg class="run" data-run="14" role="img" aria-label="Your best run, drawn as a curve of 14 correct answers"></svg>
+          <p class="note-text">Your best run: 14 in a row, all units.</p>
+        </div>
+        <div class="foot title-block">
+          <div class="wide"><h1>Calc Streak</h1><p>AP Calculus AB and BC practice, Units 1 to 4.</p></div>
+          <button type="button" class="cell wide">Repeat last: Streak, all units</button>
+          <button type="button" class="cell">Formula sheet</button>
+          <button type="button" class="cell">Stats</button>
+          <button type="button" class="cell">Settings</button>
+          <button type="button" class="cell">How it works</button>
+        </div>
+        <div class="modes" data-fill="modes"></div>
+      </div>
+    </div>
+  </template>
+
+  <template data-screen="graph">
+    <div class="screen">
+      <div class="sheet ask">
+        <div class="plot"><svg class="run" data-run="7" role="img" aria-label="This run: 7 correct answers"></svg></div>
+        <div class="foot title-block">
+          <div><b>Streak 7</b></div><div><b>Level 5</b> of 5</div>
+          <button type="button" class="cell">Scratchpad</button><button type="button" class="cell">Quit run</button>
+        </div>
+        <div class="q">
+          <p class="topic" data-fill="topic" data-q="gt-5b"></p>
+          <div class="figure" data-fill="figure" data-q="gt-5b"></div>
+          <p class="stem" data-fill="stem" data-q="gt-5b"></p>
+          <div class="choices" data-fill="choices" data-q="gt-5b" data-order="2,0,1,3"></div>
+        </div>
+        <p class="keys note-text">Press 1 to 4 to answer, S for the scratchpad.</p>
+      </div>
+    </div>
+  </template>
+
+  <template data-screen="math">
+    <div class="screen">
+      <div class="sheet ask">
+        <div class="plot"><svg class="run" data-run="11" role="img" aria-label="This run: 11 correct answers"></svg></div>
+        <div class="foot title-block">
+          <div><b>Streak 11</b></div><div><b>Level 5</b> of 5</div>
+          <button type="button" class="cell">Scratchpad</button><button type="button" class="cell">Quit run</button>
+        </div>
+        <div class="q">
+          <p class="topic" data-fill="topic" data-q="long-5f"></p>
+          <p class="stem" data-fill="stem" data-q="long-5f"></p>
+          <div class="choices" data-fill="choices" data-q="long-5f" data-order="1,2,0,3"></div>
+        </div>
+        <p class="keys note-text">Press 1 to 4 to answer, S for the scratchpad.</p>
+      </div>
+    </div>
+  </template>
+
+  <template data-screen="miss">
+    <div class="screen">
+      <div class="sheet miss">
+        <div class="head">
+          <h2>The run ended at 11.</h2>
+          <p>That is 3 short of your All units best of 14.</p>
+        </div>
+        <div class="plot"><svg class="run" data-run="11" data-miss role="img" aria-label="This run: 11 correct answers, then a jump down at the missed question"></svg></div>
+        <div class="body q">
+          <p class="topic" data-fill="topic" data-q="long-5e"></p>
+          <p class="stem" data-fill="stem" data-q="long-5e"></p>
+          <div class="choices" data-fill="choices" data-q="long-5e" data-order="1,0,2,3" data-picked="0"></div>
+          <div class="why"><h3>Why</h3><p data-fill="why" data-q="long-5e"></p></div>
+          <a class="link" href="#">Report a problem with this question</a>
+        </div>
+        <div class="foot stack">
+          <button type="button" class="press primary">Start a new streak</button>
+          <button type="button" class="press">Choose other topics</button>
+        </div>
+      </div>
+    </div>
+  </template>
+
+  <template data-screen="stats">
+    <div class="screen">
+      <div class="sheet stats">
+        <div class="head stack">
+          <h2>Stats</h2>
+          <p>409 questions answered, 279 right. That is 68%.</p>
+          <button type="button" class="press">Review 23 mistakes</button>
+        </div>
+        <div class="side stack">
+          <h3>Best streaks</h3>
+          <dl class="bests" data-fill="bests"></dl>
+          <h3>Best Exam sprint</h3>
+          <p>12 of 15 in 24 min 10 s, Units 1 to 3.</p>
+          <h3>Daily set</h3>
+          <ol class="days" data-fill="days"></ol>
+          <p>6 days in a row. Today's set is still open.</p>
+        </div>
+        <div class="acc" data-fill="accuracy"></div>
+      </div>
+    </div>
+  </template>
+</body>
+</html>
