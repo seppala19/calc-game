@@ -82,9 +82,16 @@
   }
 
   // Circles the right letter or crosses out a wrong one, and says so in words.
+  // Marking never changes the layout: where the words would make the box grow or
+  // squeeze the answer, they are left for screen readers only.
   function mark(button, kind, words) {
+    const height = button.offsetHeight;
     button.classList.add(kind);
-    button.appendChild(el('span', 'verdict', words));
+    const verdict = button.appendChild(el('span', 'verdict', words));
+    const answer = button.querySelector('.answer');
+    if (height && (button.offsetHeight !== height || answer.scrollWidth > answer.clientWidth + 1)) {
+      verdict.className = 'sr-only';
+    }
   }
 
   // A question with its answer shown, for reviews: the choices are not buttons.
@@ -307,7 +314,9 @@
       return node;
     };
     history.pushState({ depth: history.state?.depth || 0, pad: true }, '', '#game');
-    window.Scratchpad.open([copy($('figure')), copy($('stem'))]);
+    const stem = copy($('stem'));
+    window.Scratchpad.open([copy($('figure')), stem]);
+    fit(stem, 13); // the panel is narrower than the page
   }
   window.Scratchpad.onClose = () => {
     if (history.state?.pad) history.back();

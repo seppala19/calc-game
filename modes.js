@@ -51,7 +51,8 @@
       formulas: true,
       quitLabel: 'Finish practice',
       count: () => `Question ${shown} of ${total}`,
-      note: () => (answers.length ? `${right()} right of ${answers.length} so far.` : ''),
+      // Always a line, so the first answer does not push the question down.
+      note: () => (answers.length ? `${right()} right of ${answers.length} so far.` : 'No answers yet.'),
       next() {
         if (!queue.length) return null;
         shown += 1;
