@@ -326,6 +326,28 @@
     }
     same(JSON.stringify(storage.dump()), before);
   });
+  test('a damaged export is refused before anything is written', () => {
+    const storage = memory(legacy);
+    const store = Store().create(storage);
+    store.data();
+    const before = JSON.stringify(storage.dump());
+    const good = JSON.parse(Store().create(memory()).exportData('2.0.0').data['calc-streak.v2']);
+    const damaged = [
+      { daily: { '2026-12-09': { ids: [], marks: 7, done: true } } },
+      { daily: { '2026-12-09': null } },
+      { missed: { 'gt-1a': 'x' } },
+      { sprintBests: { 1: { score: 'many', seconds: 1 } } },
+      { runs: { u1: 'abc' } },
+      { activeSprint: { ids: 'gt-1a' } },
+    ];
+    for (const part of damaged) {
+      const file = { app: 'calc-streak', format: 1, data: { 'calc-streak.v2': JSON.stringify({ ...good, ...part }) } };
+      let threw = false;
+      try { store.importData(file); } catch { threw = true; }
+      ok(threw, `accepted ${JSON.stringify(part)}`);
+    }
+    same(JSON.stringify(storage.dump()), before);
+  });
   test('erase removes every Calc Streak key, and old bests do not come back', () => {
     const storage = memory(legacy);
     const store = Store().create(storage);

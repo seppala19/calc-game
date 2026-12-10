@@ -152,6 +152,14 @@
     screen('home', 'home', showHome);
     screen('how', 'how');
     screen('formulas', 'formulas', prepareSheet);
+    // The welcome screen is shown once. After that it opens only from How it works.
+    screen('welcome', 'welcome', () => window.Store.main.update((d) => { d.welcomed = true; }));
+    guard((route) => (route === 'home' && !window.Store.main.data().welcomed ? 'welcome' : null));
+    // Escape closes an open question such as "Erase all data?" (dialogs close themselves).
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape' || document.querySelector('dialog[open]')) return;
+      [...document.querySelectorAll('[data-esc]')].find((button) => button.offsetParent)?.click();
+    });
 
     $('reload-button').addEventListener('click', () => location.reload());
     for (const button of document.querySelectorAll('[data-go]')) {

@@ -552,7 +552,11 @@ svg.graph { display: block; width: 100%; max-width: 16rem; height: auto; margin:
 
 /* Keyboard hints: not on touch screens, and not when switched off. */
 :root[data-hints="off"] .keys { display: none; }
-@media (hover: none) and (pointer: coarse) { .keys { display: none !important; } }
+@media (hover: none) and (pointer: coarse) { .keys, .setting.keys-only { display: none !important; } }
+
+#result-title:focus { outline: none; }
+.notice .compare th, .notice .compare td { background: transparent; }
+.notice .compare { background: transparent; font-size: 15px; }
 
 /* ---------- Review page ---------- */
 

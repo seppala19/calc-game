@@ -214,6 +214,23 @@
       return { app: 'calc-streak', format: 1, version, exported: new Date().toISOString(), data: saved };
     }
 
+    // Whether saved data from a file has the shapes the screens rely on.
+    function sound(d) {
+      if (!isObject(d) || d.v !== 2) return false;
+      const entries = (part, test) => part === undefined || (isObject(part) && Object.values(part).every(test));
+      const number = Number.isFinite;
+      const list = Array.isArray;
+      const sprint = d.activeSprint;
+      return isObject(d.totals) && isObject(d.missed)
+        && entries(d.totals, (t) => list(t) && t.length === 2 && t.every(number))
+        && entries(d.missed, (m) => isObject(m) && number(m.at) && number(m.row))
+        && entries(d.daily, (e) => isObject(e) && list(e.ids) && typeof e.marks === 'string')
+        && entries(d.sprintBests, (b) => isObject(b) && number(b.score) && number(b.seconds))
+        && entries(d.runs, list)
+        && (sprint === undefined || sprint === null || (isObject(sprint) && number(sprint.startedAt)
+          && ['units', 'ids', 'orders', 'picks', 'flags', 'seconds'].every((name) => list(sprint[name]))));
+    }
+
     // Checks a whole file before anything is written. Throws if any part is wrong.
     function checked(file) {
       const wrong = () => { throw new Error('This is not a Calc Streak export file.'); };
@@ -222,9 +239,7 @@
         if (typeof value !== 'string') wrong();
         if (key.startsWith(BEST)) { if (!/^\d{1,4}$/.test(value)) wrong(); }
         else if (key === DATA) {
-          const d = parse(value);
-          if (!isObject(d) || d.v !== 2 || !isObject(d.totals) || !isObject(d.missed)) wrong();
-          if (!Object.values(d.totals).every((t) => Array.isArray(t) && t.length === 2 && t.every(Number.isFinite))) wrong();
+          if (!sound(parse(value))) wrong();
         } else if (key === LOG) { if (!Array.isArray(parse(value))) wrong(); }
         else if (key === SELECTION) { if (!isObject(parse(value))) wrong(); }
         else wrong();
