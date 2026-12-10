@@ -121,6 +121,7 @@
     homeDrawn = true;
     window.Setup.showQuick($('quick-button'));
     $('daily-today').textContent = window.Daily.state();
+    $('home-version').textContent = window.APP_VERSION;
     // Weak spots appears once there is enough history to work from.
     $('weak-mode').hidden = !window.Engine.weakReady(store.data().totals);
 

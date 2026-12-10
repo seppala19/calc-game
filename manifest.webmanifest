@@ -1,17 +1,22 @@
 {
   "name": "Calc Streak",
   "short_name": "Calc Streak",
-  "description": "A streak game for AP Calculus AB/BC, Units 1 to 4.",
+  "description": "AP Calculus AB/BC practice, Units 1 to 4: streaks, practice, timed sprints and a daily set.",
   "id": "/calc-game/",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#0e1116",
-  "theme_color": "#0e1116",
+  "background_color": "#fcfdfd",
+  "theme_color": "#fcfdfd",
   "icons": [
     { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
     { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "screenshots": [
+    { "src": "screenshots/home.png", "sizes": "720x1560", "type": "image/png", "form_factor": "narrow", "label": "Home: your best run drawn as a curve, and five ways to play" },
+    { "src": "screenshots/question.png", "sizes": "720x1560", "type": "image/png", "form_factor": "narrow", "label": "A question about a graph" },
+    { "src": "screenshots/result.png", "sizes": "720x1560", "type": "image/png", "form_factor": "narrow", "label": "After a miss: where the run ended and why" }
   ]
 }
