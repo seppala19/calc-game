@@ -316,7 +316,8 @@
   // ---------- Wiring ----------
 
   // Leaving the question screen in any way, Back included, ends the session.
-  // A reload or a typed link cannot resume one.
+  // A reload or a typed link cannot resume one, except a running sprint, which is
+  // picked up from its setup screen.
   window.App.guard((route) => {
     if (route !== 'game') {
       session?.left?.();
@@ -326,7 +327,8 @@
       window.Scratchpad.reset();
       return null;
     }
-    return session ? null : 'play';
+    if (session) return null;
+    return window.Sprint?.status() ? 'sprint' : 'play';
   });
   window.App.screen('game', 'game');
 
