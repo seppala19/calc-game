@@ -3,95 +3,153 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Calc Streak: AP Calculus Units 1 to 4</title>
+  <title>Calc Streak: AP Calculus practice, Units 1 to 4</title>
   <link rel="icon" href="favicon.png" type="image/png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="manifest" href="manifest.webmanifest">
-  <meta name="theme-color" content="#0e1116">
+  <meta name="theme-color" content="#fcfdfd">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Calc Streak">
   <link rel="stylesheet" href="vendor/katex/katex.min.css?v=1.3.1">
-  <link rel="stylesheet" href="vendor/fonts/wght.css?v=1.3.1">
+  <link rel="stylesheet" href="vendor/fonts/fonts.css?v=1.3.1">
   <link rel="stylesheet" href="style.css?v=1.3.1">
+  <script src="theme.js?v=1.3.1"></script>
   <script defer src="vendor/katex/katex.min.js?v=1.3.1"></script>
   <script defer src="vendor/katex/contrib/auto-render.min.js?v=1.3.1"></script>
   <script defer src="version.js?v=1.3.1"></script>
   <script defer src="questions.js?v=1.3.1"></script>
+  <script defer src="engine.js?v=1.3.1"></script>
+  <script defer src="store.js?v=1.3.1"></script>
   <script defer src="render.js?v=1.3.1"></script>
   <script defer src="scratchpad.js?v=1.3.1"></script>
+  <script defer src="curve.js?v=1.3.1"></script>
   <script defer src="app.js?v=1.3.1"></script>
+  <script defer src="setup.js?v=1.3.1"></script>
+  <script defer src="play.js?v=1.3.1"></script>
 </head>
 <body>
   <main>
     <div id="math-error" class="notice" role="alert" hidden>
-      <p><strong>The math display did not load.</strong> The game cannot start yet. Reload the page, and if it still fails, check your connection and try again.</p>
-      <button type="button" id="reload-button">Reload page</button>
+      <p><strong>The math display did not load, so the game cannot start.</strong> Reload the page. If it still fails, check your connection and try again.</p>
+      <button type="button" id="reload-button" class="btn">Reload page</button>
     </div>
+    <p id="announce" class="sr-only" aria-live="polite"></p>
 
-    <section id="home" class="screen" hidden>
-      <img class="logo" src="icon-192.png" width="104" height="104" alt="">
-      <h1 class="title">Calc Streak</h1>
-      <p class="lead">AP Calculus AB/BC, Units 1 to 4. Questions get harder as your streak grows. One miss ends it.</p>
-      <p id="home-best" class="home-best" hidden>
-        <span class="hero-label">Your best streak</span>
-        <strong class="hero-number" id="home-best-number">0</strong>
-      </p>
-      <nav class="menu" aria-label="Main menu">
-        <button type="button" class="primary big" data-go="play">Play</button>
-        <button type="button" id="quick-button">Quick play</button>
-        <p id="quick-note" class="hint"></p>
-        <button type="button" data-go="formulas">Formula sheet</button>
-        <div class="menu-row">
-          <button type="button" data-go="best">Best streaks</button>
-          <button type="button" data-go="how">How it works</button>
+    <section id="home" class="screen split" hidden>
+      <div class="home-intro">
+        <h1 class="title">Calc Streak</h1>
+        <p>AP Calculus AB and BC practice, Units 1 to 4.</p>
+        <div class="stack">
+          <button type="button" class="btn primary" data-go="play">Start a streak</button>
+          <button type="button" id="quick-button" class="btn">Repeat last</button>
         </div>
-      </nav>
+        <nav class="links" aria-label="More">
+          <button type="button" class="link" data-go="formulas">Formula sheet</button>
+          <button type="button" class="link" data-go="stats">Stats</button>
+          <button type="button" class="link" data-go="how">How it works</button>
+        </nav>
+      </div>
+      <div class="home-plot">
+        <svg id="home-curve" class="run"></svg>
+        <p id="home-best" class="note-text"></p>
+      </div>
+      <ul class="modes">
+        <li><button type="button" class="mode" data-go="play"><span class="mode-name">Streak</span><span class="mode-desc">Questions get harder as you go. One miss ends the run.</span></button></li>
+      </ul>
     </section>
 
-    <section id="best" class="screen" hidden>
-      <button type="button" class="link back" data-back>← Back</button>
+    <section id="setup" class="screen narrow" hidden>
+      <button type="button" class="link back" data-back>Back</button>
+      <h1 id="setup-title">Streak</h1>
+      <p id="setup-desc"></p>
+      <fieldset>
+        <legend>Units</legend>
+        <div id="unit-buttons" class="unit-buttons"></div>
+      </fieldset>
+      <div id="subtopics"></div>
+      <div class="start-bar">
+        <p id="run-type" class="run-type" aria-live="polite"></p>
+        <button type="button" id="start-button" class="btn primary">Start streak</button>
+      </div>
+      <p id="setup-note" class="hint"></p>
+    </section>
+
+    <section id="game" class="screen split" data-view="play" hidden>
+      <header class="bar">
+        <p id="count" class="count"></p>
+        <div class="tools">
+          <button type="button" id="pad-open" class="link">Scratchpad</button>
+          <button type="button" id="quit-button" class="link">Quit run</button>
+        </div>
+        <p id="bar-note" class="bar-note"></p>
+      </header>
+      <div id="run-plot" class="run-plot"><svg id="run-strip" class="run strip"></svg></div>
+
+      <div id="result-head" class="result-head" hidden>
+        <h1 id="result-title" tabindex="-1"></h1>
+        <p id="result-note"></p>
+      </div>
+      <div id="result-plot" class="result-plot" hidden><svg id="result-curve" class="run"></svg></div>
+
+      <div id="question" class="q">
+        <p id="topic" class="topic"></p>
+        <div id="figure"></div>
+        <div id="stem" class="stem" tabindex="-1"></div>
+        <div id="choices" class="choices"></div>
+        <div id="feedback" class="feedback" hidden>
+          <h2 id="feedback-title"></h2>
+          <div id="why" class="why"></div>
+          <button type="button" id="next-button" class="btn primary">Next question</button>
+        </div>
+      </div>
+
+      <div id="result-actions" class="actions result-actions" hidden></div>
+      <p id="key-hint" class="keys hint">Press 1 to 4 to answer, Enter for the next question, S for the scratchpad.</p>
+    </section>
+
+    <section id="stats" class="screen narrow" hidden>
+      <button type="button" class="link back" data-back>Back</button>
       <h1>Best streaks</h1>
-      <dl id="bests" class="bests"></dl>
-      <p class="hint">A best is saved on this device only, and only for full unit sets. Practice runs do not count.</p>
-      <div class="reset">
-        <button type="button" id="reset-button" class="link danger">Reset all bests</button>
-        <div id="reset-confirm" class="reset-confirm" role="alert" hidden>
-          <p><strong>Erase every best streak?</strong> This cannot be undone.</p>
-          <div class="actions">
-            <button type="button" id="reset-yes" class="danger-solid">Erase all</button>
-            <button type="button" id="reset-no">Keep them</button>
-          </div>
+      <dl id="bests" class="rows"></dl>
+      <p class="hint">A best is saved on this device only, and only for full unit sets.</p>
+      <button type="button" id="reset-button" class="btn danger">Erase all bests</button>
+      <div id="reset-confirm" class="notice" role="alert" hidden>
+        <p><strong>Erase every best streak?</strong> This cannot be undone.</p>
+        <div class="stack">
+          <button type="button" id="reset-yes" class="btn danger">Erase bests</button>
+          <button type="button" id="reset-no" class="btn">Keep them</button>
         </div>
       </div>
     </section>
 
-    <section id="how" class="screen" hidden>
-      <button type="button" class="link back" data-back>← Back</button>
+    <section id="how" class="screen narrow prose" hidden>
+      <button type="button" class="link back" data-back>Back</button>
       <h1>How it works</h1>
-      <ol class="rules">
-        <li><strong>Answer in a row.</strong> Each question has four choices. Every correct answer adds one to your streak.</li>
-        <li><strong>It gets harder.</strong> The level rises with your streak, from 1 up to 5, and stays at 5 after that.</li>
-        <li><strong>One miss ends the run.</strong> A wrong answer stops your streak and shows the right answer with an explanation.</li>
-        <li><strong>Win by clearing the set.</strong> Answer every question in your selection and you win.</li>
-        <li><strong>Best streaks need a full set.</strong> A unit button ticks every subtopic of its units, and that run can set a record. So can Units 1+2, 1+3 or 2+3 with everything ticked. Untick only some of a unit's subtopics and the run is practice.</li>
+      <h2>Streak</h2>
+      <ol>
+        <li><strong>Answer in a row.</strong> Each question has four choices. Every right answer adds one to your streak.</li>
+        <li><strong>It gets harder.</strong> The level rises with your streak, from 1 up to 5, and stays at 5 after that. The run curve gets steeper with the level.</li>
+        <li><strong>One miss ends the run.</strong> You see the right answer with an explanation.</li>
+        <li><strong>Clearing the set wins.</strong> Answer every question in your selection to finish it.</li>
+        <li><strong>Best streaks need a full set.</strong> A unit button ticks every subtopic of its units, and that run can set a best. So can Units 1+2, 1+3 or 2+3 with everything ticked. If you untick only some of a unit's subtopics, no best is recorded.</li>
       </ol>
-      <p class="hint keys">Keyboard: press 1 to 4 to answer, then Enter for the next question.</p>
-      <button type="button" class="primary" data-go="play">Play</button>
+      <p class="hint keys">Press 1 to 4 to answer, then Enter for the next question.</p>
+      <div class="stack"><button type="button" class="btn primary" data-go="play">Start a streak</button></div>
       <p class="hint"><a href="privacy.html">Privacy: what this game stores</a></p>
     </section>
 
-    <section id="formulas" class="screen" hidden>
-      <button type="button" class="link back" data-back>← Back</button>
+    <section id="formulas" class="screen narrow" hidden>
+      <button type="button" class="link back" data-back>Back</button>
       <h1>Formula sheet</h1>
-      <p class="hint">Study aid. The AP Calculus exam does not provide a formula sheet.</p>
-      <nav class="jump" aria-label="Jump to a unit">
-        <button type="button" data-unit-jump="1">Unit 1</button>
-        <button type="button" data-unit-jump="2">Unit 2</button>
-        <button type="button" data-unit-jump="3">Unit 3</button>
-        <button type="button" data-unit-jump="4">Unit 4</button>
-      </nav>
-
+      <p class="hint">A study aid. The AP Calculus exam does not give you a formula sheet.</p>
+      <div id="sheet-body">
+        <nav class="jump" aria-label="Jump to a unit">
+          <button type="button" class="btn" data-unit-jump="1">Unit 1</button>
+          <button type="button" class="btn" data-unit-jump="2">Unit 2</button>
+          <button type="button" class="btn" data-unit-jump="3">Unit 3</button>
+          <button type="button" class="btn" data-unit-jump="4">Unit 4</button>
+        </nav>
       <details id="sheet-1" class="sheet">
         <summary>Unit 1: Limits and continuity</summary>
 
@@ -291,83 +349,17 @@
           <li>In a written answer, show the limit of \(f\) and the limit of \(g\) separately to justify the form.</li>
         </ul>
       </details>
-    </section>
-
-    <section id="play" class="screen" hidden>
-      <button type="button" class="link back" data-back>← Back</button>
-      <h1>Choose your questions</h1>
-
-      <fieldset class="units">
-        <legend>Units</legend>
-        <div id="unit-buttons" class="unit-buttons"></div>
-      </fieldset>
-
-      <div id="subtopics"></div>
-
-      <p id="run-type" class="run-type" aria-live="polite"></p>
-      <button type="button" id="start-button" class="primary">Start</button>
-      <p class="hint">A best is recorded for a single unit, Units 1–3, All units, or Units 1+2, 1+3 or 2+3, with every subtopic of those units ticked. Anything else is a practice run.</p>
-    </section>
-
-    <section id="game" class="screen" hidden>
-      <header class="scorebar">
-        <div class="hero">
-          <span class="hero-label">Streak</span>
-          <strong id="streak" class="hero-number">0</strong>
-        </div>
-        <div class="meta">
-          <div class="meta-top">
-            <button type="button" id="pad-open" class="link">Scratchpad</button>
-            <button type="button" id="quit-button" class="link">Quit</button>
-          </div>
-          <div id="level-bar" class="level-bar" role="img" aria-label="Level">
-            <i></i><i></i><i></i><i></i><i></i>
-          </div>
-          <span class="sr-only">Level <span id="level">1</span> of 5</span>
-          <span id="best-label" class="best-label"></span>
-        </div>
-      </header>
-
-      <div class="card question">
-        <p id="topic" class="topic"></p>
-        <div id="figure"></div>
-        <div id="stem" class="stem" tabindex="-1"></div>
-      </div>
-      <div id="choices" class="choices"></div>
-      <p class="hint keys">Keyboard: press 1 to 4 to answer (A to D), then Enter for the next question. Press S for the scratchpad.</p>
-
-      <div id="feedback" class="feedback" aria-live="polite" hidden>
-        <h2 id="feedback-title"></h2>
-        <p id="feedback-text"></p>
-        <div id="summary" class="summary" hidden>
-          <p id="new-best" class="new-best" hidden>New best!</p>
-          <dl class="stats">
-            <div><dt>Streak</dt><dd id="sum-streak" class="stat-streak">0</dd></div>
-            <div><dt>Level reached</dt><dd id="sum-level">1/5</dd></div>
-            <div><dt>Best</dt><dd id="sum-best">0</dd></div>
-          </dl>
-          <p id="sum-note" class="hint"></p>
-        </div>
-        <div class="actions">
-          <button type="button" id="next-button" class="primary">Next question</button>
-          <button type="button" id="again-button" class="primary">Play again</button>
-          <button type="button" id="menu-button">Change topics</button>
-        </div>
       </div>
     </section>
-
-    <footer class="site-footer">Calc Streak <span id="app-version"></span><span class="privacy-link"> · <a href="privacy.html">Privacy</a></span></footer>
   </main>
 
-  <dialog id="pad" class="pad" aria-label="Scratchpad">
-    <div class="pad-bar">
-      <div class="pad-tools" role="group" aria-label="Drawing tool">
-        <button type="button" data-tool="pen" aria-pressed="true">Pen</button>
-        <button type="button" data-tool="eraser" aria-pressed="false">Eraser</button>
-      </div>
-      <button type="button" id="pad-undo">Undo</button>
-      <button type="button" id="pad-clear">Clear</button>
-      <button type="button" id="pad-close" class="primary">Done</button>
+  <dialog id="pad" class="panel" aria-label="Scratchpad">
+    <div class="panel-bar">
+      <button type="button" class="btn" data-tool="pen" aria-pressed="true">Pen</button>
+      <button type="button" class="btn" data-tool="eraser" aria-pressed="false">Eraser</button>
+      <button type="button" class="btn" id="pad-undo">Undo</button>
+      <button type="button" class="btn" id="pad-clear">Clear</button>
+      <button type="button" class="btn primary end" id="pad-close">Done</button>
     </div>
     <div class="pad-body">
       <div id="pad-question" class="pad-question"></div>

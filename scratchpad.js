@@ -176,7 +176,7 @@
     if (dialog.open) dialog.close();
     activeId = null;
     current = null;
-    document.body.classList.remove('pad-open');
+    document.body.classList.remove('panel-open');
     onClose();
   }
 
@@ -205,7 +205,7 @@
     open(nodes) {
       holder.replaceChildren(...nodes);
       shown = true;
-      document.body.classList.add('pad-open');
+      document.body.classList.add('panel-open');
       dialog.showModal();
       fit();
     },

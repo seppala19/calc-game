@@ -2,6 +2,22 @@
 (function () {
   const SVG_NS = 'http://www.w3.org/2000/svg';
 
+  // Keeps the "?" or "," that follows a formula on the same line as the formula.
+  function keepPunctuation(element) {
+    for (const katex of element.querySelectorAll('.katex')) {
+      // auto-render wraps each formula in a span of its own.
+      const formula = katex.parentElement.childNodes.length === 1 ? katex.parentElement : katex;
+      const next = formula.nextSibling;
+      const mark = next && next.nodeType === Node.TEXT_NODE && /^[.,?!:;]+/.exec(next.textContent);
+      if (!mark) continue;
+      const together = document.createElement('span');
+      together.className = 'nobreak';
+      formula.replaceWith(together);
+      together.append(formula, mark[0]);
+      next.textContent = next.textContent.slice(mark[0].length);
+    }
+  }
+
   function math(element) {
     // If KaTeX could not load (offline), the raw text stays visible.
     if (!window.renderMathInElement) return;
@@ -12,6 +28,7 @@
       ],
       throwOnError: false,
     });
+    keepPunctuation(element);
   }
 
   function svg(tag, attributes, parent) {
