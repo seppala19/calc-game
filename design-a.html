@@ -4,7 +4,7 @@
   Palette: paper, ink, pencil, grid, ballpoint blue, highlighter; red and green pen for marking.
   Type: Literata for questions and headings, Atkinson Hyperlegible Next for controls and notes.
   Layout: one ruled page; only the things you write in or press have an outline.
-  Memorable element: the run is plotted on the same grid the page is ruled with.
+  Memorable element: the run curve, plotted on the same grid the page is ruled with.
 -->
 <html lang="en">
 <head>
@@ -18,15 +18,16 @@
     @font-face { font-family: "Atkinson Next"; src: url(vendor/fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2) format("woff2"); font-weight: 200 800; font-display: swap; }
 
     .light {
-      --paper: #fcfdfd; --ink: #16233f; --pencil: #505b6d; --grid: #dde9ed; --accent: #1d4bc4; --accent-ink: #ffffff;
-      --highlight: #ffe169; --line: #738299; --margin: #cf7f8d; --good: #1b6b36; --good-bg: #e6f3e9; --bad: #b1241b;
-      --bad-bg: #fcebe9; --curve: #1d4bc4; --tangent: #7a4e00;
+      --paper: #fcfdfd; --ink: #16233f; --pencil: #505b6d; --grid: #dde9ed; --accent: #1d4bc4; --highlight: #ffe169;
+      --good: #1b6b36; --good-bg: #e6f3e9; --bad: #b1241b; --bad-bg: #fcebe9;
     }
+    /* Graphite paper, so the dark theme is a grey page and not a black screen. */
     .dark {
-      --paper: #151a24; --ink: #e9edf5; --pencil: #a9b3c4; --grid: #222b3b; --accent: #93b4ff; --accent-ink: #0d1530;
-      --highlight: #5a4c10; --line: #70809a; --margin: #8c4d5e; --good: #82d99e; --good-bg: #15301f; --bad: #ff9e93;
-      --bad-bg: #3a1f1f; --curve: #93b4ff; --tangent: #f0c06a;
+      --paper: #2d2f34; --ink: #efede7; --pencil: #bfc2ca; --grid: #3c4047; --accent: #a8c4ff; --highlight: #6a5914;
+      --good: #9adfae; --good-bg: #2c4434; --bad: #ffb0a5; --bad-bg: #4d3334;
     }
+    /* Answer boxes, the margin line, the curve and the tangent are drawn with the colours above. */
+    .light, .dark { --line: var(--pencil); --margin: var(--pencil); --curve: var(--accent); --tangent: var(--ink); }
 
     /* The page is ruled in 24 px squares. */
     .frame { font: 400 17px/1.5 "Atkinson Next", sans-serif; }
@@ -175,6 +176,7 @@
       <div>
         <h2>Palette</h2>
         <table><thead><tr><th></th><th>Light</th><th>Dark</th><th></th></tr></thead><tbody data-palette></tbody></table>
+        <p>The pale fills behind marked answers are tints of these.</p>
       </div>
       <div>
         <h2>Contrast, measured by this page</h2>
@@ -211,7 +213,7 @@
 </pre>
     </div>
     <h2>The one memorable element</h2>
-    <p>The run is plotted on the same grid the page is ruled with, and marking looks like a teacher's pen: the right letter circled, the wrong one crossed out.</p>
+    <p>The run curve, plotted on the same grid the page is ruled with. Everything else stays quiet, including the pen marks that circle a right answer and cross out a wrong one.</p>
     <h2>Motion</h2>
     <p>The new segment of the curve draws in (250 ms), the circle or cross is penned (200 ms), and the home curve draws once (300 ms). Nothing else moves. This mockup animates only the curve.</p>
     <h2>Graph style</h2>

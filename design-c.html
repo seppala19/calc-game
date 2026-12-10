@@ -21,12 +21,12 @@
 
     .light {
       --paper: #ffffff; --ink: #111820; --pencil: #4b5765; --accent: #1244b8; --accent-ink: #ffffff; --curve: #1244b8;
-      --line: #687586; --grid: #dfe5ee; --good: #0d6840; --good-bg: #e4f3eb; --bad: #ad1d28; --bad-bg: #fcebec;
+      --line: var(--pencil); --grid: #dfe5ee; --good: #0d6840; --good-bg: #e4f3eb; --bad: #ad1d28; --bad-bg: #fcebec;
       --tangent: #8433a0;
     }
     .dark {
       --paper: #0f2745; --ink: #edf4ff; --pencil: #b4c8e4; --accent: #9fccff; --accent-ink: #0b1d36; --curve: #9fccff;
-      --line: #7598c9; --grid: #234169; --good: #93e2b4; --good-bg: #12403c; --bad: #ffb4ae; --bad-bg: #482740;
+      --line: var(--pencil); --grid: #234169; --good: #93e2b4; --good-bg: #12403c; --bad: #ffb4ae; --bad-bg: #482740;
       --tangent: #e8bdf7;
     }
 
@@ -42,7 +42,7 @@
     .frame h3 { font-size: 17px; font-weight: 700; }
     .note-text { color: var(--pencil); font-size: 14px; }
     .frame .press { min-height: 48px; padding: 10px 16px; border: 2px solid var(--ink); text-align: center; font-weight: 700; }
-    .frame .press.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+    .frame .press.primary { border: 3px solid var(--accent); color: var(--accent); }
     .frame .link { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; min-height: 44px; display: inline-flex; align-items: center; }
     .links { display: flex; flex-wrap: wrap; gap: 0 18px; }
     .stack { display: grid; gap: 10px; }
@@ -71,10 +71,10 @@
     /* The modes are the sheet's parts list: one ruled box. */
     .modes { display: grid; border: 1.5px solid var(--ink); }
     .frame .mode { display: grid; align-content: start; gap: 2px; padding: 12px; min-height: 64px; border-top: 1px solid var(--line); }
-    .frame .mode:first-child { border-top: 0; background: var(--accent); color: var(--accent-ink); }
+    .frame .mode:first-child { border-top: 0; outline: 3px solid var(--accent); outline-offset: -3px; }
     .mode-name { font-size: 18px; font-weight: 700; }
     .mode-desc, .mode-state { color: var(--pencil); font-size: 14px; }
-    .mode-streak .mode-desc { color: var(--accent-ink); }
+    .mode-streak .mode-name { color: var(--accent); }
     .mode-state { color: var(--accent); font-weight: 700; }
 
     .topic { color: var(--pencil); font-size: 14px; }
@@ -164,7 +164,7 @@
       ],
       pairs: [
         ['Text', '--ink', '--paper', 4.5], ['Notes', '--pencil', '--paper', 4.5], ['Links', '--accent', '--paper', 4.5],
-        ['Button label', '--accent-ink', '--accent', 4.5], ['Correct', '--good', '--paper', 4.5], ['Correct mark on its tint', '--good', '--good-bg', 4.5],
+        ['Correct', '--good', '--paper', 4.5], ['Correct mark on its tint', '--good', '--good-bg', 4.5],
         ['Wrong', '--bad', '--paper', 4.5], ['Wrong mark on its tint', '--bad', '--bad-bg', 4.5],
         ['Answer box outline', '--line', '--paper', 3], ['Curve', '--curve', '--paper', 3], ['Tangent line', '--tangent', '--paper', 3],
       ],
@@ -182,6 +182,7 @@
       <div>
         <h2>Palette</h2>
         <table><thead><tr><th></th><th>Light</th><th>Dark</th><th></th></tr></thead><tbody data-palette></tbody></table>
+        <p>The pale fills behind marked answers are tints of these.</p>
       </div>
       <div>
         <h2>Contrast, measured by this page</h2>
@@ -194,7 +195,7 @@
     <p style="font: 400 18px/1.7 'B612', sans-serif">400 at 18, question text. Drawn for cockpit displays: 1 l I, 0 O and 6 8 stay distinct.</p>
     <p style="font: 400 14px/1.5 'B612', sans-serif">400 at 14, notes. Sizes: 13, 14, 16, 18, 24, 32.</p>
     <h2>Layout</h2>
-    <p>Every screen is one drawing sheet. Corners are square everywhere because it is drawn with a ruler. The facts of a run live in a title block, as on an engineering drawing.</p>
+    <p>Every screen is one drawing sheet. Corners are square everywhere because it is drawn with a ruler. The facts of a run live in a title block, as on an engineering drawing. Its lines close into frames; none are loose rules between blocks of text.</p>
     <div class="columns">
 <pre aria-label="Phone wireframe">
  +---------------------------+

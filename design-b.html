@@ -5,8 +5,7 @@
   In the light theme the board is a whiteboard and the chalks are markers.
   Type: Alegreya Sans only (400, 500, 800).
   Layout: a board that holds only the work, and a tray along the bottom edge that holds every action.
-  Memorable element: the run drawn in chalk across the top, and a right answer boxed twice
-  the way a teacher boxes a final answer.
+  Memorable element: the run curve, drawn in chalk across the top of the board.
 -->
 <html lang="en">
 <head>
@@ -22,13 +21,13 @@
 
     .light {
       --paper: #f7f9f6; --ink: #1c2a26; --pencil: #4a5a54; --accent: #175a9e; --accent-ink: #ffffff; --curve: #175a9e;
-      --line: #6b7d76; --grid: #d9e0db; --good: #14663a; --good-bg: #e3f1e7; --bad: #ad2822; --bad-bg: #fae8e6;
-      --tray: #dfe5e1; --tangent: #7d4b00;
+      --line: var(--pencil); --grid: #d9e0db; --good: #14663a; --good-bg: #e3f1e7; --bad: #ad2822; --bad-bg: #fae8e6;
+      --tray: #dfe5e1; --tangent: var(--ink);
     }
     .dark {
       --paper: #1e332d; --ink: #f2f1e9; --pencil: #c0cec6; --accent: #acd5f1; --accent-ink: #12221e; --curve: #f4d35e;
-      --line: #86a096; --grid: #35514a; --good: #b4eba6; --good-bg: #27493a; --bad: #ffb5ad; --bad-bg: #4a2f2e;
-      --tray: #152520; --tangent: #f3b57a;
+      --line: var(--pencil); --grid: #35514a; --good: #b4eba6; --good-bg: #27493a; --bad: #ffb5ad; --bad-bg: #4a2f2e;
+      --tray: #152520; --tangent: var(--ink);
     }
 
     .frame { font: 500 18px/1.45 "Alegreya Sans", sans-serif; }
@@ -90,10 +89,9 @@
 
     .why { display: grid; gap: 4px; font-weight: 400; }
     .keys { display: none; }
-    .bests { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px 16px; }
-    .best { display: grid; }
-    .best dt { color: var(--pencil); font-size: 16px; }
-    .best dd { font-size: 28px; line-height: 1.1; font-weight: 800; }
+    .bests { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0 28px; }
+    .best { display: flex; justify-content: space-between; padding: 4px 0; }
+    .best dd { font-weight: 800; }
     .acc { display: grid; gap: 28px; }
     .acc-unit { display: grid; gap: 14px; align-content: start; }
     .acc-axis { display: none; }
@@ -178,6 +176,7 @@
       <div>
         <h2>Palette</h2>
         <table><thead><tr><th></th><th>Light</th><th>Dark</th><th></th></tr></thead><tbody data-palette></tbody></table>
+        <p>Graph ruling and the pale fills behind marked answers are tints of these.</p>
       </div>
       <div>
         <h2>Contrast, measured by this page</h2>
@@ -216,7 +215,7 @@
 </pre>
     </div>
     <h2>The one memorable element</h2>
-    <p>The run in chalk across the top of the board. A right answer is boxed twice, the way a teacher boxes a final answer.</p>
+    <p>The run curve, in chalk across the top of the board. A quieter detail: a right answer is boxed twice, the way a teacher boxes a final answer.</p>
     <h2>Motion</h2>
     <p>The new chalk segment draws in (250 ms), the final-answer box closes around the right choice (180 ms), and the home curve draws once (300 ms). This mockup animates only the curve.</p>
     <h2>Graph style</h2>
