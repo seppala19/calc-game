@@ -73,9 +73,55 @@
     return link;
   }
 
-  // The explanation block under an answered question, with its report link.
+  // Where "See the rule" leads in the formula sheet: the heading "rule-<name>".
+  const RULES = {
+    'u1-graphs-tables': 'one-sided',
+    'u1-algebraic': 'limit-laws',
+    'u1-squeeze-trig': 'trig-limits',
+    'u1-continuity': 'continuity',
+    'u1-asymptotes': 'infinity',
+    'u1-ivt': 'ivt',
+    'u2-rates': 'average',
+    'u2-definition': 'definition',
+    'u2-differentiability': 'differentiability',
+    'u2-power': 'basic',
+    'u2-basic-functions': 'known',
+    'u2-product-quotient': 'product',
+    'u2-other-trig': 'known',
+    'u2-tangent': 'tangent',
+    'u3-chain': 'chain',
+    'u3-implicit': 'implicit',
+    'u3-inverse': 'inverse',
+    'u3-inverse-trig': 'inverse-trig',
+    'u3-combined': 'chain',
+    'u3-higher': 'higher',
+    'u3-long': 'chain',
+    'u4-context': 'rate',
+    'u4-motion': 'motion',
+    'u4-applied-rates': 'rate',
+    'u4-related-rates': 'related',
+    'u4-linearization': 'linear',
+    'u4-lhopital': 'lhopital',
+  };
+
+  // The sheet is not at hand while a sprint runs, or while today's Daily set is
+  // unfinished, except under the Daily question just answered.
+  function ruleOffered() {
+    const sprint = window.Sprint.status();
+    if (sprint && !sprint.expired) return false;
+    return !window.Daily.unfinished() || window.Play.mode() === 'daily';
+  }
+
+  // The explanation block under an answered question, with its links.
   function explanation(question, heading = 'Why') {
-    const nodes = [el('h3', '', heading), el('p', '', question.explanation), reportLink(question.id)];
+    const links = el('div', 'why-links');
+    if (ruleOffered()) {
+      const rule = links.appendChild(el('button', 'link rule', 'See the rule'));
+      rule.type = 'button';
+      rule.addEventListener('click', () => openSheet(`rule-${RULES[question.subtopic]}`));
+    }
+    links.appendChild(reportLink(question.id));
+    const nodes = [el('h3', '', heading), el('p', '', question.explanation), links];
     math(nodes[1]);
     return nodes;
   }
@@ -84,7 +130,8 @@
   // During practice the sheet opens over the question, so the run is not left.
   // It takes one history entry, so the Back button closes it first.
 
-  function openSheet() {
+  // Given a heading's id, the sheet opens at that section.
+  function openSheet(section) {
     const panel = $('sheet-panel');
     if (panel.open) return;
     prepareSheet();
@@ -92,6 +139,19 @@
     history.pushState({ depth: history.state?.depth || 0, sheet: true }, '', location.hash);
     document.body.classList.add('panel-open');
     panel.showModal();
+    if (section) showSection($(section));
+  }
+
+  // Scrolls only the panel, so the page behind stays where it was.
+  function showSection(heading) {
+    $('sheet-body').querySelector('.found')?.classList.remove('found');
+    heading.classList.add('found');
+    heading.closest('details').open = true;
+    const slot = $('sheet-slot');
+    const jump = $('sheet-body').querySelector('.jump');
+    slot.scrollTop += heading.getBoundingClientRect().top - slot.getBoundingClientRect().top - jump.offsetHeight - 8;
+    heading.tabIndex = -1;
+    heading.focus({ preventScroll: true });
   }
 
   function closeSheet() {

@@ -316,7 +316,10 @@
       <details id="sheet-1" class="sheet">
         <summary>Unit 1: Limits and continuity</summary>
 
-        <h2>Limit laws</h2>
+        <h2 id="rule-one-sided">One-sided limits</h2>
+        <p>\(\displaystyle\lim_{x\to a}f(x)=L\) exactly when both \(\displaystyle\lim_{x\to a^-}f(x)\) and \(\displaystyle\lim_{x\to a^+}f(x)\) equal \(L\). The value \(f(a)\) does not affect the limit.</p>
+
+        <h2 id="rule-limit-laws">Limit laws</h2>
         <p>Suppose \(\displaystyle\lim_{x\to a}f(x)=L\) and \(\displaystyle\lim_{x\to a}g(x)=M\) both exist, and \(c\) is a constant.</p>
         <ul class="formula-list">
           <li>\(\lim\,[f(x)\pm g(x)]=L\pm M\)</li>
@@ -327,8 +330,9 @@
           <li>\(\lim\sqrt[n]{f(x)}=\sqrt[n]{L}\) (if \(n\) is even, \(L&gt;0\))</li>
         </ul>
         <p>If \(\displaystyle\lim_{x\to a}g(x)=b\) and \(f\) is continuous at \(b\), then \(\displaystyle\lim_{x\to a}f(g(x))=f(b)\).</p>
+        <p>If putting in \(x=a\) gives \(\dfrac00\), factor, rationalize or simplify first, then take the limit.</p>
 
-        <h2>Two trigonometric limits</h2>
+        <h2 id="rule-trig-limits">Two trigonometric limits</h2>
         <p>With \(x\) in radians:</p>
         <ul class="formula-list">
           <li>\(\displaystyle\lim_{x\to0}\frac{\sin x}{x}=1\)</li>
@@ -338,7 +342,7 @@
         <h2>Squeeze theorem</h2>
         <p>If \(g(x)\le f(x)\le h(x)\) for all \(x\) near \(a\) (except possibly at \(a\)), and \(\displaystyle\lim_{x\to a}g(x)=\lim_{x\to a}h(x)=L\), then \(\displaystyle\lim_{x\to a}f(x)=L\).</p>
 
-        <h2>Continuity at a point</h2>
+        <h2 id="rule-continuity">Continuity at a point</h2>
         <p>\(f\) is continuous at \(x=a\) when all three hold:</p>
         <ol>
           <li>\(f(a)\) is defined,</li>
@@ -353,7 +357,7 @@
           <li><strong>Infinite:</strong> at least one one-sided limit is \(\infty\) or \(-\infty\).</li>
         </ul>
 
-        <h2>Limits at infinity of rational functions</h2>
+        <h2 id="rule-infinity">Limits at infinity of rational functions</h2>
         <p>For \(\dfrac{p(x)}{q(x)}\), where \(p\) has degree \(n\) and \(q\) has degree \(m\), as \(x\to\pm\infty\):</p>
         <ul>
           <li>\(n&lt;m\): the limit is \(0\), so \(y=0\) is a horizontal asymptote.</li>
@@ -365,28 +369,28 @@
         <h2>Vertical asymptotes</h2>
         <p>\(x=a\) is a vertical asymptote if at least one one-sided limit at \(a\) is \(\infty\) or \(-\infty\). For a rational function, cancel common factors first: a zero left in the denominator gives a vertical asymptote.</p>
 
-        <h2>Intermediate Value Theorem</h2>
+        <h2 id="rule-ivt">Intermediate Value Theorem</h2>
         <p>If \(f\) is continuous on the closed interval \([a,b]\) and \(k\) is any number between \(f(a)\) and \(f(b)\), then \(f(c)=k\) for at least one \(c\) in \([a,b]\).</p>
       </details>
 
       <details id="sheet-2" class="sheet">
         <summary>Unit 2: Definition and rules of the derivative</summary>
 
-        <h2>Average rate of change on \([a,b]\)</h2>
+        <h2 id="rule-average">Average rate of change on \([a,b]\)</h2>
         <p>\(\displaystyle\frac{f(b)-f(a)}{b-a}\)</p>
 
-        <h2>Definition of the derivative</h2>
+        <h2 id="rule-definition">Definition of the derivative</h2>
         <p>When the limit exists:</p>
         <ul class="formula-list">
           <li>\(\displaystyle f'(a)=\lim_{h\to0}\frac{f(a+h)-f(a)}{h}\)</li>
           <li>\(\displaystyle f'(a)=\lim_{x\to a}\frac{f(x)-f(a)}{x-a}\)</li>
         </ul>
 
-        <h2>Differentiability and continuity</h2>
+        <h2 id="rule-differentiability">Differentiability and continuity</h2>
         <p>If \(f\) is differentiable at \(a\), then \(f\) is continuous at \(a\). The reverse is false: \(|x|\) is continuous at \(0\) but not differentiable there.</p>
         <p>A derivative fails to exist at a discontinuity, a corner, a cusp or a vertical tangent.</p>
 
-        <h2>Basic rules</h2>
+        <h2 id="rule-basic">Basic rules</h2>
         <p>\(c\) and \(n\) are constants; \(f\) and \(g\) are differentiable.</p>
         <ul class="formula-list">
           <li>\(\dfrac{d}{dx}\,c=0\)</li>
@@ -395,13 +399,13 @@
           <li>\((f\pm g)'=f'\pm g'\)</li>
         </ul>
 
-        <h2>Product and quotient rules</h2>
+        <h2 id="rule-product">Product and quotient rules</h2>
         <ul class="formula-list">
           <li>\((fg)'=f'g+fg'\)</li>
           <li>\(\left(\dfrac{f}{g}\right)'=\dfrac{f'g-fg'}{g^2}\), where \(g\ne0\)</li>
         </ul>
 
-        <h2>Derivatives to know</h2>
+        <h2 id="rule-known">Derivatives to know</h2>
         <p>With angles in radians:</p>
         <ul class="formula-list">
           <li>\(\dfrac{d}{dx}\sin x=\cos x\)</li>
@@ -416,7 +420,7 @@
           <li>\(\dfrac{d}{dx}\log_a x=\dfrac{1}{x\ln a}\), for \(x&gt;0\), \(a&gt;0\), \(a\ne1\)</li>
         </ul>
 
-        <h2>Tangent line at \(x=a\)</h2>
+        <h2 id="rule-tangent">Tangent line at \(x=a\)</h2>
         <p>If \(f\) is differentiable at \(a\):</p>
         <p>\(y-f(a)=f'(a)\,(x-a)\)</p>
       </details>
@@ -424,14 +428,14 @@
       <details id="sheet-3" class="sheet">
         <summary>Unit 3: Composite, implicit and inverse functions</summary>
 
-        <h2>Chain rule</h2>
+        <h2 id="rule-chain">Chain rule</h2>
         <p>If \(g\) is differentiable at \(x\) and \(f\) is differentiable at \(g(x)\):</p>
         <ul class="formula-list">
           <li>\(\dfrac{d}{dx}\,f(g(x))=f'(g(x))\cdot g'(x)\)</li>
           <li>If \(y=f(u)\) and \(u=g(x)\): \(\dfrac{dy}{dx}=\dfrac{dy}{du}\cdot\dfrac{du}{dx}\)</li>
         </ul>
 
-        <h2>Implicit differentiation</h2>
+        <h2 id="rule-implicit">Implicit differentiation</h2>
         <ol>
           <li>Differentiate both sides with respect to \(x\).</li>
           <li>Treat \(y\) as a function of \(x\): every derivative of a \(y\) term gets a factor \(\dfrac{dy}{dx}\).</li>
@@ -439,12 +443,12 @@
           <li>Factor and solve for \(\dfrac{dy}{dx}\), where its coefficient is not \(0\).</li>
         </ol>
 
-        <h2>Derivative of an inverse function</h2>
+        <h2 id="rule-inverse">Derivative of an inverse function</h2>
         <p>If \(g=f^{-1}\), \(f\) is differentiable at \(g(x)\), and \(f'(g(x))\ne0\):</p>
         <p>\(g'(x)=\dfrac{1}{f'(g(x))}\)</p>
         <p>So if \(f(a)=b\) and \(f'(a)\ne0\), then \(g'(b)=\dfrac{1}{f'(a)}\).</p>
 
-        <h2>Inverse trigonometric functions</h2>
+        <h2 id="rule-inverse-trig">Inverse trigonometric functions</h2>
         <ul class="formula-list">
           <li>\(\dfrac{d}{dx}\arcsin x=\dfrac{1}{\sqrt{1-x^2}}\), for \(|x|&lt;1\)</li>
           <li>\(\dfrac{d}{dx}\arccos x=-\dfrac{1}{\sqrt{1-x^2}}\), for \(|x|&lt;1\)</li>
@@ -457,7 +461,7 @@
           <li>\(\dfrac{d}{dx}\,\text{arccsc}\,x=-\dfrac{1}{|x|\sqrt{x^2-1}}\), for \(|x|&gt;1\)</li>
         </ul>
 
-        <h2>Higher-order derivatives</h2>
+        <h2 id="rule-higher">Higher-order derivatives</h2>
         <ul class="formula-list">
           <li>Second: \(f''(x)\), \(y''\), \(\dfrac{d^2y}{dx^2}\)</li>
           <li>Third: \(f'''(x)\), \(y'''\), \(\dfrac{d^3y}{dx^3}\)</li>
@@ -468,10 +472,10 @@
       <details id="sheet-4" class="sheet">
         <summary>Unit 4: Applications of the derivative</summary>
 
-        <h2>The derivative as a rate</h2>
+        <h2 id="rule-rate">The derivative as a rate</h2>
         <p>\(f'(a)\) is the instantaneous rate of change of \(f\) with respect to \(x\) at \(x=a\). Its units are the units of \(f\) per unit of \(x\).</p>
 
-        <h2>Straight-line motion</h2>
+        <h2 id="rule-motion">Straight-line motion</h2>
         <p>For position \(x(t)\):</p>
         <ul class="formula-list">
           <li>Velocity: \(v(t)=x'(t)\)</li>
@@ -485,7 +489,7 @@
           <li>It <strong>changes direction</strong> where \(v\) changes sign. \(v=0\) alone is not enough.</li>
         </ul>
 
-        <h2>Related rates</h2>
+        <h2 id="rule-related">Related rates</h2>
         <ol>
           <li>Name the quantities, and note which rates are known and which is wanted.</li>
           <li>Write an equation that connects the quantities.</li>
@@ -494,7 +498,7 @@
           <li>Solve, and give units. A negative rate means the quantity is decreasing.</li>
         </ol>
 
-        <h2>Linear approximation</h2>
+        <h2 id="rule-linear">Linear approximation</h2>
         <p>If \(f\) is differentiable at \(a\), then for \(x\) near \(a\), \(f(x)\approx L(x)\), where</p>
         <p>\(L(x)=f(a)+f'(a)\,(x-a)\)</p>
         <ul>
@@ -502,7 +506,7 @@
           <li>\(f''&lt;0\) between \(a\) and \(x\) (concave down): \(L(x)\) is an <strong>overestimate</strong>.</li>
         </ul>
 
-        <h2>L'Hôpital's rule</h2>
+        <h2 id="rule-lhopital">L'Hôpital's rule</h2>
         <p>Suppose \(\dfrac{f(x)}{g(x)}\) has the form \(\dfrac00\) or \(\dfrac{\infty}{\infty}\) as \(x\to a\) (where \(a\) may be \(\pm\infty\)), \(f\) and \(g\) are differentiable near \(a\), and \(g'(x)\ne0\) near \(a\) (except possibly at \(a\)). Then</p>
         <p>\(\displaystyle\lim_{x\to a}\frac{f(x)}{g(x)}=\lim_{x\to a}\frac{f'(x)}{g'(x)}\)</p>
         <p>provided the right-hand limit exists or is \(\pm\infty\).</p>

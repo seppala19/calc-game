@@ -344,7 +344,7 @@
   $('next-button').addEventListener('click', advance);
   $('quit-button').addEventListener('click', () => (session?.quit ? session.quit() : window.App.back()));
   $('pad-open').addEventListener('click', openPad);
-  $('sheet-open').addEventListener('click', () => window.App.openSheet());
+  $('sheet-open').addEventListener('click', () => window.App.openSheet()); // no section: as it was left
   window.addEventListener('resize', () => session && !$('stem').hidden && fit($('stem')));
   document.fonts?.ready.then(() => session && fit($('stem')));
 
@@ -370,5 +370,7 @@
   // Draws the session's current question again, for moving about in a sprint.
   const refresh = () => session && advance();
 
-  window.Play = { start, streak, refresh, showResult, reviewNodes, subtopicName, fitAll };
+  const mode = () => session?.mode;
+
+  window.Play = { start, streak, refresh, showResult, reviewNodes, subtopicName, fitAll, mode };
 })();

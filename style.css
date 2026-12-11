@@ -298,6 +298,7 @@ legend { font-family: var(--serif); font-weight: 700; padding: 0; margin-bottom:
 .why { margin-bottom: 12px; }
 .why h3 { margin: 0 0 4px; }
 .why p { margin: 0; overflow-wrap: break-word; }
+.why-links { display: flex; flex-wrap: wrap; column-gap: 20px; }
 .why .report { margin-bottom: 0; }
 .actions { display: grid; gap: 12px; margin-top: var(--square); }
 .keys { margin-top: var(--square); }
@@ -399,6 +400,9 @@ details.item .body { padding-bottom: var(--square); }
 .sheet:last-of-type { border-bottom: 2px solid var(--ink); }
 .sheet summary { min-height: 48px; padding: 12px 0; font-family: var(--serif); font-weight: 700; cursor: pointer; }
 .sheet h2 { font-size: 18px; margin: var(--square) 0 8px; }
+/* The section "See the rule" opened at, marked like a new best. */
+.sheet h2.found { width: fit-content; background: linear-gradient(var(--highlight), var(--highlight)) 0 100% / 100% 40% no-repeat; }
+.sheet h2:focus { outline: none; }
 .sheet p { margin: 0 0 8px; }
 .sheet ul, .sheet ol { margin: 0 0 8px; padding-left: var(--square); }
 .sheet li { margin: 6px 0; }
