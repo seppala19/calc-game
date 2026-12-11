@@ -35,6 +35,7 @@ const VERSIONED = [
   'sprint.js',
   'daily.js',
   'stats.js',
+  'library.js',
   'settings.js',
   'review.js',
   'vendor/fonts/fonts.css',

@@ -142,6 +142,7 @@ button:disabled { cursor: default; }
   text-decoration: underline;
   text-underline-offset: 4px;
 }
+.link:disabled { color: var(--pencil); text-decoration: none; }
 .back { margin: -12px 0 12px; }
 
 .stack { display: grid; gap: 12px; margin-bottom: var(--square); }
@@ -574,11 +575,26 @@ svg.graph { display: block; width: 100%; max-width: 16rem; height: auto; margin:
 
 .review-list .why { margin-top: 12px; }
 
-/* A mistake opens to its answer; the cue says so in words. */
-#mistakes-list summary { list-style: none; }
-#mistakes-list summary::-webkit-details-marker { display: none; }
-#mistakes-list summary::after { content: "Show answer"; display: inline-block; color: var(--accent); text-decoration: underline; text-underline-offset: 4px; }
+/* A mistake opens to its answer, a Library question to its choices; the cue says
+   so in words. */
+#mistakes-list summary, #library-list summary { list-style: none; }
+#mistakes-list summary::-webkit-details-marker, #library-list summary::-webkit-details-marker { display: none; }
+#mistakes-list summary::after, #library-list summary::after { display: inline-block; color: var(--accent); text-decoration: underline; text-underline-offset: 4px; }
+#mistakes-list summary::after { content: "Show answer"; }
 #mistakes-list details[open] summary::after { content: "Hide answer"; }
+#library-list summary::after { content: "Open"; }
+#library-list details[open] summary::after { content: "Close"; }
+
+/* ---------- Library ---------- */
+
+.filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: var(--square); }
+.filters label { display: grid; gap: 4px; min-width: 0; color: var(--pencil); font-size: 15px; background: var(--paper); }
+.filters .wide { grid-column: 1 / -1; }
+/* 16px, so a phone does not zoom in when one is tapped. */
+.filters select, .filters input { width: 100%; min-width: 0; min-height: 48px; padding: 0 8px; border: 1.5px solid var(--pencil); border-radius: var(--r-write); background: var(--paper); color: var(--ink); font-size: 16px; }
+#library-list { margin-bottom: var(--square); }
+#library-list .body .choices { margin-bottom: 12px; }
+#library-list .body .why { margin-top: 12px; }
 
 /* ---------- Phones ----------
    Everything above the answers is kept short, so they stay on screen. */

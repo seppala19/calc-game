@@ -40,6 +40,7 @@
     sprintUnits: [1, 2, 3, 4],
     totals: {}, // subtopic id: [right, answered]
     missed: {}, // question id: { at, row }
+    seen: {}, // question id: time of the last answer
     runs: {}, // bucket: level at each right answer of the best run
     sprintBests: {}, // "1.2": { score, seconds, date }
     daily: {}, // date: { ids, picks, marks, done }
@@ -125,7 +126,15 @@
     function data() {
       const text = read(DATA);
       const saved = text === null ? null : parse(text);
-      if (isObject(saved) && saved.v === 2) return complete(saved);
+      if (isObject(saved) && saved.v === 2) {
+        const current = complete(saved);
+        // Data from before 2.1 has no "seen" list. The history fills it in.
+        if (!isObject(saved.seen)) {
+          current.seen = seenInHistory();
+          write(DATA, JSON.stringify(current));
+        }
+        return current;
+      }
       const fresh = blank();
       if (text !== null) write(`${DATA}.broken`, text);
       if (keys().some((key) => key.startsWith(BEST) || key === SELECTION)) {
@@ -146,10 +155,19 @@
       return Array.isArray(saved) ? saved : [];
     };
 
+    function seenInHistory() {
+      const seen = {};
+      for (const entry of log()) {
+        if (Array.isArray(entry) && Number.isFinite(entry[4])) seen[entry[0]] = Math.max(seen[entry[0]] || 0, entry[4]);
+      }
+      return seen;
+    }
+
     function record({ id, subtopic, mode, right, seconds, at = Date.now() }) {
       update((d) => {
         const [good, seen] = d.totals[subtopic] || [0, 0];
         d.totals[subtopic] = [good + (right ? 1 : 0), seen + 1];
+        d.seen[id] = at;
         // A mistake leaves the list after two right answers in a row.
         if (!right) d.missed[id] = { at, row: 0 };
         else if (d.missed[id] && ++d.missed[id].row >= 2) delete d.missed[id];
@@ -224,6 +242,7 @@
       return isObject(d.totals) && isObject(d.missed)
         && entries(d.totals, (t) => list(t) && t.length === 2 && t.every(number))
         && entries(d.missed, (m) => isObject(m) && number(m.at) && number(m.row))
+        && entries(d.seen, number)
         && entries(d.daily, (e) => isObject(e) && list(e.ids) && typeof e.marks === 'string')
         && entries(d.sprintBests, (b) => isObject(b) && number(b.score) && number(b.seconds))
         && entries(d.runs, list)

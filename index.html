@@ -32,6 +32,7 @@
   <script defer src="sprint.js?v=2.0.0"></script>
   <script defer src="daily.js?v=2.0.0"></script>
   <script defer src="stats.js?v=2.0.0"></script>
+  <script defer src="library.js?v=2.0.0"></script>
   <script defer src="settings.js?v=2.0.0"></script>
 </head>
 <body>
@@ -53,6 +54,7 @@
         </div>
         <nav class="links" aria-label="More">
           <button type="button" id="formulas-link" class="link" data-go="formulas">Formula sheet</button>
+          <button type="button" id="library-link" class="link" data-go="library">Library</button>
           <button type="button" class="link" data-go="stats">Stats</button>
           <button type="button" class="link" data-go="settings">Settings</button>
           <button type="button" class="link" data-go="how">How it works</button>
@@ -185,6 +187,23 @@
       <h1>Mistakes</h1>
       <p id="mistakes-note"></p>
       <div id="mistakes-list"></div>
+    </section>
+
+    <section id="library" class="screen narrow" hidden>
+      <button type="button" class="link back" data-back>Back</button>
+      <h1>Library</h1>
+      <p>Every question in the game. Reading one here does not count as answering it.</p>
+      <div class="filters">
+        <label>Unit<select id="library-unit"></select></label>
+        <label>Subtopic<select id="library-subtopic"></select></label>
+        <label>Level<select id="library-level"></select></label>
+        <label>Status<select id="library-status"></select></label>
+        <label class="wide">Search the question text<input type="search" id="library-search" autocomplete="off" spellcheck="false"></label>
+      </div>
+      <p id="library-count" class="run-type" aria-live="polite"></p>
+      <div class="stack"><button type="button" id="library-practice" class="btn primary">Practice these</button></div>
+      <div id="library-list"></div>
+      <div class="stack"><button type="button" id="library-more" class="btn">Show more</button></div>
     </section>
 
     <section id="how" class="screen narrow prose" hidden>

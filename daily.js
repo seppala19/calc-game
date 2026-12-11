@@ -140,5 +140,10 @@
       return entry.done ? `Done today: ${right(entry.marks)} of ${entry.marks.length}` : 'Started, not finished';
     },
     rowText,
+    // Today's set was started and still has questions to come.
+    unfinished() {
+      const entry = entryFor(E.dateKey());
+      return Boolean(entry && !entry.done);
+    },
   };
 })();

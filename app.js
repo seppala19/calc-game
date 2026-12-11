@@ -131,6 +131,11 @@
     const running = Boolean(sprint && !sprint.expired);
     $('formulas-link').disabled = running;
     $('formulas-link').textContent = running ? 'Formula sheet (closed during a sprint)' : 'Formula sheet';
+
+    const closed = window.Library.blocked();
+    $('library-link').disabled = Boolean(closed);
+    $('library-link').textContent = closed === 'sprint' ? 'Library (closed during a sprint)'
+      : closed === 'daily' ? 'Library (closed until today’s Daily set is done)' : 'Library';
   }
 
   // ---------- Formula sheet ----------
