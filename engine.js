@@ -52,16 +52,28 @@
     return copy;
   }
 
+  // ---------- Unseen first ----------
+  // "seen" holds the time each question was last answered. Wherever a mode may
+  // pick among questions that fit its rules, one never answered comes first,
+  // then the one answered longest ago.
+
+  const lastSeen = (seen, question) => seen[question.id] || 0;
+
+  const freshFirst = (questions, seen = {}, random = Math.random) =>
+    shuffle(questions, random).sort((a, b) => lastSeen(seen, a) - lastSeen(seen, b));
+
   // ---------- Streak ----------
 
   // Removes and returns an unused question at the target level, or at the nearest
   // level that has one. When two levels are equally near, the harder one wins.
-  function takeQuestion(pool, target, random = Math.random) {
+  function takeQuestion(pool, target, random = Math.random, seen = {}) {
     for (let gap = 0; gap < MAX_LEVEL; gap++) {
       for (const level of [target + gap, target - gap]) {
         const matches = pool.filter((q) => q.level === level);
         if (matches.length) {
-          const question = matches[Math.floor(random() * matches.length)];
+          const oldest = Math.min(...matches.map((q) => lastSeen(seen, q)));
+          const fresh = matches.filter((q) => lastSeen(seen, q) === oldest);
+          const question = fresh[Math.floor(random() * fresh.length)];
           pool.splice(pool.indexOf(question), 1);
           return question;
         }
@@ -70,13 +82,13 @@
     return null;
   }
 
-  function createStreak(all, questions, chosen) {
+  function createStreak(all, questions, chosen, seen = {}) {
     const pool = questionsIn(questions, chosen);
-    return { ...classify(all, chosen), pool, total: pool.length, streak: 0, level: 1, levels: [], question: null };
+    return { ...classify(all, chosen), pool, seen, total: pool.length, streak: 0, level: 1, levels: [], question: null };
   }
 
   function nextStreakQuestion(run) {
-    run.question = takeQuestion(run.pool, Math.min(run.streak + 1, MAX_LEVEL));
+    run.question = takeQuestion(run.pool, Math.min(run.streak + 1, MAX_LEVEL), Math.random, run.seen);
     // When a level runs out, a nearby easier question is used. The level shown
     // is the highest reached, so it never goes down.
     run.level = Math.max(run.level, run.question.level);
@@ -166,14 +178,14 @@
   // ---------- Exam sprint ----------
 
   // 15 questions, three at each level, spread evenly over the chosen units.
-  function sprintSet(subtopics, questions, units, random = Math.random) {
+  function sprintSet(subtopics, questions, units, random = Math.random, seen = {}) {
     const unitOf = new Map(subtopics.map((s) => [s.id, s.unit]));
     const order = shuffle(units, random);
     const places = shuffle(Array.from({ length: SPRINT_SIZE }, (_, i) => order[i % order.length]), random);
     const chosen = new Set();
     return places.map((unit, i) => {
       const pool = questions.filter((q) => unitOf.get(q.subtopic) === unit && !chosen.has(q.id));
-      const question = takeQuestion(pool, Math.floor(i / 3) + 1, random);
+      const question = takeQuestion(pool, Math.floor(i / 3) + 1, random, seen);
       chosen.add(question.id);
       return question;
     });
@@ -189,7 +201,7 @@
 
   // Past mistakes first, newest first, then questions from the three subtopics
   // with the lowest share of right answers.
-  function weakSet(questions, totals, missed, random = Math.random) {
+  function weakSet(questions, totals, missed, random = Math.random, seen = {}) {
     const byId = new Map(questions.map((q) => [q.id, q]));
     const set = Object.entries(missed)
       .filter(([id]) => byId.has(id))
@@ -209,7 +221,8 @@
     // Three subtopics at a time, taking one question from each in turn.
     for (let start = 0; set.length < WEAK_SIZE && start < order.length; start += 3) {
       const piles = order.slice(start, start + 3)
-        .map((id) => shuffle(questions.filter((q) => q.subtopic === id && !chosen.has(q.id)), random));
+        // Reversed, so that popping takes the freshest first.
+        .map((id) => freshFirst(questions.filter((q) => q.subtopic === id && !chosen.has(q.id)), seen, random).reverse());
       while (set.length < WEAK_SIZE && piles.some((pile) => pile.length)) {
         for (const pile of piles) {
           if (set.length < WEAK_SIZE && pile.length) {
@@ -225,7 +238,7 @@
 
   window.Engine = {
     MAX_LEVEL, UNITS, BUCKETS, BUTTONS, SPRINT_SIZE, SPRINT_SECONDS, WEAK_SIZE, WEAK_READY,
-    shownUnits, selected, classify, questionsIn, shuffle,
+    shownUnits, selected, classify, questionsIn, shuffle, freshFirst,
     takeQuestion, createStreak, nextStreakQuestion, answerStreak, defaultLevels,
     dateKey, dayNumber, daysInRow, hash,
     dailySet, choiceOrder, shareText,

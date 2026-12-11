@@ -52,7 +52,7 @@
         return { unit, unticked: known(saved.unticked) };
       },
       save: (selection) => store.update((d) => { d.practice = { unit: selection.unit, unticked: selection.unticked }; }),
-      describe: (chosen, count) => `${count} questions, in random order.`,
+      describe: (chosen, count) => `${count} questions, new ones first.`,
       begin: (choice) => window.Modes.practice(choice),
     },
     sprint: {

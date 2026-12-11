@@ -159,7 +159,7 @@
   function practice(questions) {
     window.Modes.feedbackRun({
       mode: 'practice',
-      questions: E.shuffle(questions),
+      questions: E.freshFirst(questions, store.data().seen),
       again: () => practice(questions),
       againLabel: 'Practice these again',
     });

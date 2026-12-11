@@ -256,7 +256,7 @@
   // ---------- Streak ----------
 
   function streak(choice) {
-    const run = E.createStreak(S, Q, choice.chosen);
+    const run = E.createStreak(S, Q, choice.chosen, store.data().seen);
     run.previousBest = run.full ? store.readBest(run.bucket) : 0;
     const name = E.BUCKETS[run.bucket];
 

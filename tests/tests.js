@@ -114,6 +114,30 @@
     same(E().defaultLevels(7), [1, 2, 3, 4, 5, 5, 5]);
   });
 
+  // ---------- Unseen first ----------
+
+  test('a question never answered is taken first, then the one answered longest ago', () => {
+    const pool = fake([2, 2, 2]);
+    const seen = { f0: 500, f1: 100 };
+    same([1, 2, 3].map(() => E().takeQuestion(pool, 2, Math.random, seen).id), ['f2', 'f1', 'f0']);
+  });
+  test('being unseen never changes the level taken', () => {
+    const pool = fake([1, 3]);
+    same(E().takeQuestion(pool, 3, Math.random, { f1: 100 }).id, 'f1');
+  });
+  test('freshFirst keeps every question and puts new ones ahead', () => {
+    const set = E().freshFirst(fake([1, 2, 3, 4]), { f0: 200, f2: 100 });
+    same(ids(set).slice(2), ['f2', 'f0']);
+    same(ids(set).slice(0, 2).sort(), ['f1', 'f3']);
+  });
+  test('an exam sprint and weak spots prefer questions not answered yet', () => {
+    const seen = {};
+    for (const q of Q.slice(0, 600)) seen[q.id] = 1000;
+    ok(E().sprintSet(S, Q, [1, 2, 3, 4], Math.random, seen).every((q) => !seen[q.id]), 'sprint');
+    const totals = { 'u1-ivt': [1, 10], 'u2-power': [2, 8], 'u3-chain': [3, 9] };
+    ok(E().weakSet(Q, totals, {}, Math.random, seen).every((q) => !seen[q.id]), 'weak spots');
+  });
+
   // ---------- Dates ----------
 
   test('the date key is the local date', () => {

@@ -186,7 +186,7 @@
   }
 
   function start({ units }) {
-    const set = E.sprintSet(S, Q, units.map(Number));
+    const set = E.sprintSet(S, Q, units.map(Number), Math.random, store.data().seen);
     sprint = {
       units: units.map(Number),
       ids: set.map((q) => q.id),

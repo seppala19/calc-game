@@ -74,7 +74,7 @@
 
   const practice = (choice) => feedbackRun({
     mode: 'practice',
-    questions: E.shuffle(E.questionsIn(Q, choice.chosen)),
+    questions: E.freshFirst(E.questionsIn(Q, choice.chosen), window.Store.main.data().seen),
     again: () => window.Setup.begin(),
     againLabel: 'Practice these topics again',
   });
@@ -84,8 +84,8 @@
   const store = window.Store.main;
 
   function weak() {
-    const { totals, missed } = store.data();
-    const questions = E.weakSet(Q, totals, missed);
+    const { totals, missed, seen } = store.data();
+    const questions = E.weakSet(Q, totals, missed, Math.random, seen);
     if (!questions.length) return;
     store.update((d) => { d.last = { mode: 'weak' }; });
     feedbackRun({ mode: 'weak', questions, again: weak, againLabel: 'Practice weak spots again' });
