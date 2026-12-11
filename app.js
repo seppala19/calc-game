@@ -104,12 +104,12 @@
     'u4-lhopital': 'lhopital',
   };
 
-  // The sheet is not at hand while a sprint runs, or while today's Daily set is
-  // unfinished, except under the Daily question just answered.
+  // The sheet is not at hand while a sprint runs, or inside a Daily set that
+  // still has questions to answer.
   function ruleOffered() {
     const sprint = window.Sprint.status();
     if (sprint && !sprint.expired) return false;
-    return !window.Daily.unfinished() || window.Play.mode() === 'daily';
+    return !(window.Play.mode() === 'daily' && window.Daily.unfinished());
   }
 
   // The explanation block under an answered question, with its links.

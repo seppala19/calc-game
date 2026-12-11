@@ -22,7 +22,7 @@ It is a static website (HTML, CSS and JavaScript, no framework, no build step, n
 
 - **Library:** every question, filtered by unit, subtopic, level and status (not seen yet, answered right, missed), with a text search. Reading a question or showing its answer records nothing, and "Practice these" starts a run with the current filter. Closed while a sprint runs and while today's Daily set is unfinished.
 - **Review mistakes:** when mistakes are due, the home screen offers a run of just those.
-- **See the rule:** a link under each explanation opens the formula sheet at that subtopic's section. Hidden while a sprint runs, and while the Daily set is unfinished except under the question just answered.
+- **See the rule:** a link under each explanation opens the formula sheet at that subtopic's section. Hidden while a sprint runs, and during a Daily set until its last question is answered.
 
 ## The run curve
 
