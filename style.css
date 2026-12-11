@@ -612,7 +612,7 @@ svg.graph { display: block; width: 100%; max-width: 16rem; height: auto; margin:
   .pad-question svg.graph { max-height: 22vh; max-height: 22dvh; margin-bottom: 4px; }
   .tools { column-gap: 10px; }
   .tools .link { font-size: 15px; }
-  /* Small enough that "Streak 600, level 5" still shares a line with the tools. */
+  /* Small enough that "Streak 1200, level 5" still shares a line with the tools. */
   .bar { column-gap: 10px; }
   .count { font-size: 17px; }
   .bar-note { margin: -12px 0 0; font-size: 14px; }
