@@ -120,6 +120,10 @@
     });
     homeDrawn = true;
     window.Setup.showQuick($('quick-button'));
+    const due = window.Modes.due().length;
+    $('due-button').hidden = !due;
+    $('due-button').disabled = !mathReady;
+    $('due-button').textContent = `Review mistakes (${due} due)`;
     $('daily-today').textContent = window.Daily.state();
     $('home-version').textContent = window.APP_VERSION;
     // Weak spots appears once there is enough history to work from.
@@ -173,6 +177,7 @@
     }
     for (const button of document.querySelectorAll('[data-back]')) button.addEventListener('click', back);
     $('quick-button').addEventListener('click', () => window.Setup.quick());
+    $('due-button').addEventListener('click', () => window.Modes.review());
     $('resume-button').addEventListener('click', () => {
       go('sprint');
       window.Sprint.resume();

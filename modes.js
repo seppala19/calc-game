@@ -40,8 +40,8 @@
         note: `${right()} right and ${done - right()} wrong. That is ${percent(right(), done)}%.`,
         body: bySubtopic(answers),
         actions: [
-          { label: againLabel, primary: true, run: again },
-          { label: 'Back', run: window.App.back },
+          ...(again ? [{ label: againLabel, primary: true, run: again }] : []),
+          { label: 'Back', primary: !again, run: window.App.back },
         ],
       };
     }
@@ -118,6 +118,18 @@
   $('weak-start').addEventListener('click', weak);
   window.App.screen('weak', 'weak', showWeak);
 
+  // ---------- Reviewing the mistakes that are due ----------
+
+  function due() {
+    const byId = new Map(Q.map((q) => [q.id, q]));
+    return store.due().map((id) => byId.get(id)).filter(Boolean);
+  }
+
+  function review() {
+    const questions = due();
+    if (questions.length) feedbackRun({ mode: 'review', questions });
+  }
+
   // ---------- Retrying one mistake ----------
 
   function retry(question) {
@@ -137,5 +149,5 @@
     });
   }
 
-  window.Modes = { feedbackRun, practice, weak, retry, plural };
+  window.Modes = { feedbackRun, practice, weak, retry, due, review, plural };
 })();

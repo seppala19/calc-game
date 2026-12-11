@@ -39,7 +39,7 @@
     practice: { unit: 'all', unticked: [] },
     sprintUnits: [1, 2, 3, 4],
     totals: {}, // subtopic id: [right, answered]
-    missed: {}, // question id: { at, row }
+    missed: {}, // question id: { at, row, due }, see "Spaced review" in engine.js
     seen: {}, // question id: time of the last answer
     runs: {}, // bucket: level at each right answer of the best run
     sprintBests: {}, // "1.2": { score, seconds, date }
@@ -128,9 +128,14 @@
       const saved = text === null ? null : parse(text);
       if (isObject(saved) && saved.v === 2) {
         const current = complete(saved);
-        // Data from before 2.1 has no "seen" list. The history fills it in.
+        // Data from before 2.1 has no "seen" list and no review dates. The
+        // history fills in the first, and every mistake is due today.
         if (!isObject(saved.seen)) {
           current.seen = seenInHistory();
+          const today = window.Engine.dateKey();
+          for (const mistake of Object.values(current.missed)) {
+            if (isObject(mistake)) mistake.due ??= today;
+          }
           write(DATA, JSON.stringify(current));
         }
         return current;
@@ -168,9 +173,9 @@
         const [good, seen] = d.totals[subtopic] || [0, 0];
         d.totals[subtopic] = [good + (right ? 1 : 0), seen + 1];
         d.seen[id] = at;
-        // A mistake leaves the list after two right answers in a row.
-        if (!right) d.missed[id] = { at, row: 0 };
-        else if (d.missed[id] && ++d.missed[id].row >= 2) delete d.missed[id];
+        const mistake = window.Engine.review(d.missed[id], right, at);
+        if (mistake) d.missed[id] = mistake;
+        else delete d.missed[id];
       });
       const entries = log();
       entries.push([id, mode, right ? 1 : 0, Math.round(seconds), at]);
@@ -184,6 +189,11 @@
     const mistakes = () => Object.entries(data().missed)
       .map(([id, mistake]) => ({ id, ...mistake }))
       .sort((a, b) => b.at - a.at);
+    // The ids of the mistakes whose review date has come, the longest waiting first.
+    const due = (today = window.Engine.dateKey()) => mistakes()
+      .filter((mistake) => window.Engine.isDue(mistake, today))
+      .sort((a, b) => (a.due || '').localeCompare(b.due || '') || a.at - b.at)
+      .map((mistake) => mistake.id);
 
     const settings = () => data().settings;
     const setSetting = (name, value) => update((d) => { d.settings[name] = value; });
@@ -241,7 +251,8 @@
       const sprint = d.activeSprint;
       return isObject(d.totals) && isObject(d.missed)
         && entries(d.totals, (t) => list(t) && t.length === 2 && t.every(number))
-        && entries(d.missed, (m) => isObject(m) && number(m.at) && number(m.row))
+        && entries(d.missed, (m) => isObject(m) && number(m.at) && number(m.row)
+          && (m.due === undefined || /^\d{4}-\d{2}-\d{2}$/.test(m.due)))
         && entries(d.seen, number)
         && entries(d.daily, (e) => isObject(e) && list(e.ids) && typeof e.marks === 'string')
         && entries(d.sprintBests, (b) => isObject(b) && number(b.score) && number(b.seconds))
@@ -293,7 +304,7 @@
 
     return {
       readBest, bests, saveBest, loadSelection, saveSelection,
-      data, update, log, record, stats, mistakes, settings, setSetting,
+      data, update, log, record, stats, mistakes, due, settings, setSetting,
       saveBestRun, bestRun, sprintBest, saveSprintBest, daily, saveDaily, dailyDone,
       summary, exportData, preview, importData, erase,
     };

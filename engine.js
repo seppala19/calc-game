@@ -127,6 +127,32 @@
     return count;
   }
 
+  // ---------- Spaced review ----------
+  // A missed question comes back after 1 day. Answered right when it is due, it
+  // comes back after 3 days, then after 7, and then it leaves the list. A wrong
+  // answer at any step starts again at 1 day. "row" counts the steps passed.
+
+  const REVIEW_DAYS = [1, 3, 7];
+
+  const addDays = (key, days) => {
+    const [year, month, day] = key.split('-').map(Number);
+    return dateKey(new Date(year, month - 1, day + days));
+  };
+
+  // A mistake with no date is due: it was saved by a version without reviews.
+  const isDue = (mistake, today) => !mistake.due || mistake.due <= today;
+
+  // What an answer leaves of a mistake. null: the question is not (or no longer)
+  // on the list. A right answer before the review date changes nothing.
+  function review(mistake, right, at) {
+    const today = dateKey(new Date(at));
+    if (!right) return { at, row: 0, due: addDays(today, REVIEW_DAYS[0]) };
+    if (!mistake) return null;
+    if (!isDue(mistake, today)) return mistake;
+    const row = mistake.row + 1;
+    return row < REVIEW_DAYS.length ? { ...mistake, row, due: addDays(today, REVIEW_DAYS[row]) } : null;
+  }
+
   // ---------- Daily set ----------
 
   // A number from a string: FNV-1a with a final mix, so close strings land far apart.
@@ -240,7 +266,7 @@
     MAX_LEVEL, UNITS, BUCKETS, BUTTONS, SPRINT_SIZE, SPRINT_SECONDS, WEAK_SIZE, WEAK_READY,
     shownUnits, selected, classify, questionsIn, shuffle, freshFirst,
     takeQuestion, createStreak, nextStreakQuestion, answerStreak, defaultLevels,
-    dateKey, dayNumber, daysInRow, hash,
+    dateKey, dayNumber, daysInRow, addDays, isDue, review, hash,
     dailySet, choiceOrder, shareText,
     sprintSet, betterSprint,
     answeredIn, weakReady, weakSet,

@@ -276,17 +276,64 @@
     same(store.stats(), { answered: 2, right: 1 });
     same(store.log(), [['gt-1a', 'practice', 1, 12, 1000], ['gt-1b', 'practice', 0, 12, 1000]]);
   });
-  test('a mistake leaves the list after two right answers in a row', () => {
+  // Noon on a day of December 2026, in local time.
+  const day = (n) => new Date(2026, 11, n, 12).getTime();
+  const dueDate = (store, id) => store.data().missed[id]?.due;
+
+  test('a missed question is reviewed after 1, 3 and 7 days, then leaves', () => {
     const store = Store().create(memory());
-    answer(store, 'gt-1a', false, { at: 1 });
-    answer(store, 'gt-1b', false, { at: 2 });
-    same(ids(store.mistakes()), ['gt-1b', 'gt-1a']);
-    answer(store, 'gt-1a', true);
-    answer(store, 'gt-1a', false, { at: 3 });
-    answer(store, 'gt-1a', true);
-    same(ids(store.mistakes()), ['gt-1a', 'gt-1b']);
-    answer(store, 'gt-1a', true);
-    same(ids(store.mistakes()), ['gt-1b']);
+    answer(store, 'gt-1a', false, { at: day(1) });
+    same(dueDate(store, 'gt-1a'), '2026-12-02');
+    same(store.due('2026-12-01'), []);
+    same(store.due('2026-12-02'), ['gt-1a']);
+    answer(store, 'gt-1a', true, { at: day(2) });
+    same(dueDate(store, 'gt-1a'), '2026-12-05');
+    answer(store, 'gt-1a', true, { at: day(5) });
+    same(dueDate(store, 'gt-1a'), '2026-12-12');
+    answer(store, 'gt-1a', true, { at: day(12) });
+    same(ids(store.mistakes()), []);
+  });
+  test('a right answer before the review date changes nothing', () => {
+    const store = Store().create(memory());
+    answer(store, 'gt-1a', false, { at: day(1) });
+    for (let i = 0; i < 4; i += 1) answer(store, 'gt-1a', true, { at: day(1) });
+    same(store.data().missed['gt-1a'], { at: day(1), row: 0, due: '2026-12-02' });
+  });
+  test('a wrong answer at any step starts again at 1 day', () => {
+    const store = Store().create(memory());
+    answer(store, 'gt-1a', false, { at: day(1) });
+    answer(store, 'gt-1a', true, { at: day(2) });
+    answer(store, 'gt-1a', false, { at: day(5) });
+    same(store.data().missed['gt-1a'], { at: day(5), row: 0, due: '2026-12-06' });
+  });
+  test('due mistakes are listed longest waiting first, across a new year', () => {
+    const store = Store().create(memory());
+    answer(store, 'gt-1b', false, { at: day(20) });
+    answer(store, 'gt-1a', false, { at: day(10) });
+    same(store.due('2026-12-31'), ['gt-1a', 'gt-1b']);
+    same(E().addDays('2026-12-31', 7), '2027-01-07');
+  });
+  test('data from 2.0.0 keeps its mistakes, due today, and learns what was seen', () => {
+    const old = {
+      v: 2, welcomed: true, totals: { 'u1-graphs-tables': [1, 3] },
+      missed: { 'gt-1a': { at: 500, row: 1 }, 'gt-1b': { at: 900, row: 0 } },
+    };
+    const history = [['gt-1a', 'practice', 0, 9, 400], ['gt-1c', 'practice', 1, 9, 450], ['gt-1a', 'streak', 1, 9, 600]];
+    const storage = memory({ ...legacy, 'calc-streak.v2': JSON.stringify(old), 'calc-streak.log': JSON.stringify(history) });
+    const store = Store().create(storage);
+    const today = E().dateKey();
+    same(store.data().seen, { 'gt-1a': 600, 'gt-1c': 450 });
+    same(store.data().missed, { 'gt-1a': { at: 500, row: 1, due: today }, 'gt-1b': { at: 900, row: 0, due: today } });
+    same(store.due(), ['gt-1a', 'gt-1b']);
+    same(store.stats(), { answered: 3, right: 1 });
+    same(store.readBest('all'), 14);
+    same(JSON.parse(storage.dump()['calc-streak.v2']).missed['gt-1a'].due, today, 'saved');
+  });
+  test('an export from 2.0.0 is accepted and upgraded', () => {
+    const old = { v: 2, totals: {}, missed: { 'gt-1a': { at: 500, row: 0 } } };
+    const store = Store().create(memory());
+    store.importData({ app: 'calc-streak', format: 1, data: { 'calc-streak.v2': JSON.stringify(old) } });
+    same(store.due(), ['gt-1a']);
   });
   test('the history stops at 3000 answers and the totals keep counting', () => {
     const store = Store().create(memory());

@@ -116,17 +116,19 @@
       .map((mistake) => ({ ...mistake, question: Q.find((q) => q.id === mistake.id) }))
       .filter((mistake) => mistake.question);
     $('mistakes-note').textContent = found.length
-      ? 'Newest first. A question leaves this list when you answer it right twice in a row.'
-      : 'No mistakes to review. Questions you get wrong appear here until you answer them right twice in a row.';
+      ? 'Newest first. Each comes back for review after 1 day, then 3, then 7, and leaves the list when you have answered it right all three times. A wrong answer starts again at 1 day; a right answer before the date changes nothing.'
+      : 'No mistakes to review. A question you get wrong appears here and comes back for review after 1, 3 and 7 days.';
 
     const list = $('mistakes-list');
     list.textContent = '';
-    for (const { question, at, row: inRow } of found) {
+    const today = E.dateKey();
+    const shortDate = (date) => date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    for (const mistake of found) {
+      const { question, at, due } = mistake;
       const item = list.appendChild(el('details', 'item'));
       const summary = item.appendChild(el('summary'));
-      const missedOn = new Date(at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-      const once = inRow === 1 ? ' Right once since: one more clears it.' : '';
-      summary.appendChild(el('span', 'when', `${Play.subtopicName(question.subtopic)}. Missed ${missedOn}.${once}`));
+      const next = E.isDue(mistake, today) ? 'Review due now.' : `Next review ${shortDate(new Date(`${due}T00:00`))}.`;
+      summary.appendChild(el('span', 'when', `${Play.subtopicName(question.subtopic)}. Missed ${shortDate(new Date(at))}. ${next}`));
       const stem = summary.appendChild(el('span', 'stem-line', question.stem));
       math(stem);
       item.addEventListener('toggle', () => {
