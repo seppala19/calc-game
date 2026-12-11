@@ -484,6 +484,7 @@ svg.graph { display: block; width: 100%; max-width: 16rem; height: auto; margin:
 .graph text { fill: var(--pencil); font: 400 14px var(--sans); }
 .graph .curve { fill: none; stroke: var(--accent); stroke-width: 3; stroke-linejoin: round; }
 .graph .tangent { fill: none; stroke: var(--ink); stroke-width: 2; stroke-dasharray: 7 5; }
+.graph .asymptote { fill: none; stroke: var(--pencil); stroke-width: 1.5; stroke-dasharray: 4 4; }
 .graph .dot { fill: var(--accent); }
 .graph .dot.open { fill: var(--paper); stroke: var(--accent); stroke-width: 2.5; }
 

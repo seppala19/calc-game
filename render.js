@@ -77,8 +77,14 @@
       });
     };
 
+    // Dashed lines x = a or y = b, drawn first so the graph lies over them.
+    for (const line of spec.asymptotes || []) {
+      const ends = 'x' in line ? [[line.x, y0], [line.x, y1]] : [[x0, line.y], [x1, line.y]];
+      svg('path', { class: 'asymptote', d: path(ends) }, root);
+    }
     // One path per piece, so a jump is never joined by a line.
     if (spec.curve) svg('path', { class: 'curve', d: path(sample(spec.curve)) }, root);
+    for (const curve of spec.curves || []) svg('path', { class: 'curve', d: path(sample(curve)) }, root);
     if (spec.segments) svg('path', { class: 'curve', d: path(spec.segments) }, root);
     for (const piece of spec.pieces || []) svg('path', { class: 'curve', d: path(piece) }, root);
     if (spec.tangent) svg('path', { class: 'tangent', d: path(spec.tangent) }, root);
